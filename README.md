@@ -1,6 +1,6 @@
 # crelala Reels
 
-Jeden Abend um 19 Uhr entsteht automatisch ein Kurzvideo (Reel, 1080×1920, ca. 14 s) aus einem Werk von
+Jeden Abend (zwischen 18 und 20 Uhr) entsteht automatisch ein Kurzvideo (Reel, 1080×1920, ca. 14 s) aus einem Werk von
 [crelala.de](https://crelala.de). Je nach Einstellung wird es auf Instagram und Facebook gepostet.
 Ausführliche Anleitung: Doc 139 im Website-Projekt.
 
@@ -21,7 +21,10 @@ Ausführliche Anleitung: Doc 139 im Website-Projekt.
    - **Erste Sekunde**: stärkstes Bild zuerst, Text ab dem ersten Bild, erster Schnitt nach ca. 2 s.
    - **Posten**: Reel + Story auf Instagram und Facebook, Ort = Facebook-Seite (falls Adresse hinterlegt) oder
      Variable `IG_LOCATION_ID`. Erste Textzeile mit Suchwörtern („Blumenbild in Acryl – Original kaufen“).
-5. Sonntags gibt es zusätzlich ein **Wochenpaket** (alle Videos der Woche) für TikTok und YouTube.
+5. **Uhrzeit**: Testplan mit 18:00, 18:30, 19:00, 19:30, 20:00 (jeder Wochentag bekommt jede Zeit einmal in 5 Wochen).
+   Ab 35 ausgewerteten Posts wird die beste Zeit je Tagesgruppe (Mo–Do, Fr, Sa–So) genommen, jeder ~4. Tag testet weiter.
+   Gestartet wird vom Wecker auf cron-job.org (17:35, Reserve 18:35/19:35/20:35), der Lauf wartet bis zur Uhrzeit.
+6. Sonntags gibt es zusätzlich ein **Wochenpaket** (alle Videos der Woche) für TikTok und YouTube.
 
 ## Bedienung
 | Ich will … | So geht's |
