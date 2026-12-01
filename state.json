@@ -1,0 +1,58 @@
+{
+ "history": [
+  {
+   "date": "2026-11-30",
+   "template": "groesse",
+   "ids": [
+    "crelala-1175"
+   ],
+   "artist": "Reinhard Riedel",
+   "track": "elegant-123.m4a"
+  },
+  {
+   "date": "2026-11-30",
+   "template": "groesse",
+   "ids": [
+    "crelala-1150"
+   ],
+   "artist": "Rainer Mienert",
+   "track": "elegant-471.m4a"
+  },
+  {
+   "date": "2026-12-01",
+   "template": "kuenstler3",
+   "ids": [
+    "crelala-1699",
+    "crelala-1583",
+    "crelala-1332"
+   ],
+   "artist": "Udo Schneekloth",
+   "track": "elegant-745.m4a",
+   "mood": "elegant",
+   "hook": "Kunst von\n{artist}",
+   "seconds": 13.83,
+   "ig": "18112349225259398"
+  }
+ ],
+ "stats": {
+  "18111912461207711": {
+   "date": "2026-11-30",
+   "link": "https://www.instagram.com/reel/DgYFOu9I1uc/",
+   "age": 1,
+   "template": "groesse",
+   "track": "elegant-471.m4a",
+   "mood": null,
+   "hook": null,
+   "seconds": null,
+   "views": 116,
+   "reach": 76,
+   "saved": 0,
+   "shares": 0,
+   "likes": 7,
+   "comments": 0,
+   "total_interactions": 7,
+   "ig_reels_avg_watch_time": 8081
+  }
+ },
+ "learn": {}
+}

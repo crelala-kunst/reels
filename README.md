@@ -1,0 +1,64 @@
+# crelala Reels
+
+Jeden Abend um 19 Uhr entsteht automatisch ein Kurzvideo (Reel, 1080×1920, ca. 14 s) aus einem Werk von
+[crelala.de](https://crelala.de). Je nach Einstellung wird es auf Instagram und Facebook gepostet.
+Ausführliche Anleitung: Doc 139 im Website-Projekt.
+
+## So läuft es
+1. **18:40 Uhr** startet GitHub den Workflow *Reel des Tages* (`.github/workflows/reel.yml`).
+2. `reels.py` holt den Werke-Feed von crelala.de, wählt Vorlage und Werk(e), sucht passende Musik, schneidet im Takt
+   und schreibt Text und Hashtags.
+3. Je nach `POST_MODE`:
+   - `vorschau`: Video liegt unter **Actions → Lauf → Artifacts** zum Herunterladen.
+   - `live`: zusätzlich Post auf Instagram + Facebook um **19:00** (`post_meta.py`).
+   - `aus`: nichts passiert.
+4. `state.json` merkt sich, was gezeigt wurde: kein Werk zweimal in 90 Tagen, kein Musikstück zweimal in 10 Videos.
+   - **Lernschleife** (`insights.py`, vor jedem Live-Lauf): holt Aufrufe, Schauzeit, Teilen, Speichern, Likes der
+     eigenen Reels und lernt daraus, welche Vorlage, Musik, Stimmung und welcher Anfangssatz besser laufen. Die werden
+     öfter genommen, nichts verschwindet ganz. Zahlen ansehen: in der Instagram-App (Statistik).
+   - **Qualitätsprüfung**: Werke mit zu kleinen, dunklen oder flauen Bildern, zu langen Titeln oder ohne erkennbares
+     Werk in der Raumansicht werden übersprungen (Liste in der Zusammenfassung des Laufs).
+   - **Erste Sekunde**: stärkstes Bild zuerst, Text ab dem ersten Bild, erster Schnitt nach ca. 2 s.
+   - **Posten**: Reel + Story auf Instagram und Facebook, Ort = Facebook-Seite (falls Adresse hinterlegt) oder
+     Variable `IG_LOCATION_ID`. Erste Textzeile mit Suchwörtern („Blumenbild in Acryl – Original kaufen“).
+5. Sonntags gibt es zusätzlich ein **Wochenpaket** (alle Videos der Woche) für TikTok und YouTube.
+
+## Bedienung
+| Ich will … | So geht's |
+|---|---|
+| sofort ein Video | **Actions** → *Reel des Tages* → **Run workflow** (optional Vorlage eintragen) |
+| Pause | Settings → Secrets and variables → Actions → Variables → `POST_MODE` = `aus` |
+| live gehen | `POST_MODE` = `live` (Secrets `META_TOKEN` und `MUSIC_KEY` nötig) |
+| ein Musikstück loswerden | in `music/tracks.json` beim Stück `"enabled": false` setzen |
+| Videos ansehen | **Actions** → Lauf anklicken → unten **Artifacts** → ZIP |
+
+## Vorlagen
+- **groesse:** Detail → ganzes Werk → Kamera fährt aus dem Bild in den Raum, Größe wird aufgelöst.
+- **detail:** Nahaufnahmen („Schauen Sie mal ganz genau hin …“), dann Werk, Raum, Preis.
+- **kuenstler3:** 3 Werke eines Künstlers, Endkarte „Alle Werke im Shop“.
+- **geschenk:** 3 Originale bis 400 € von 3 Künstlern (nur bis 22.12.).
+
+Alle Texte im Video und unter dem Post sprechen die Zuschauer mit **Sie** an.
+
+## Musik
+41 Stücke von [Mixkit](https://mixkit.co/free-stock-music/), *Mixkit Stock Music Free License*: erlaubt in
+Social-Media-Videos, auch gewerblich, ohne Namensnennung. **Nicht** erlaubt: die Musik allein weitergeben oder in TV/Radio
+nutzen. Dieses Repo ist **öffentlich** (nur dann führt GitHub Zeitpläne kostenlos zuverlässig aus). Deshalb liegt die
+Musik hier nur **verschlüsselt** (`music-enc/`); der Schlüssel ist das Secret `MUSIC_KEY`. Nach `tools/music_pool.py`:
+`sh tools/encrypt_music.sh`.
+
+Stimmungen: ruhig, elegant, modern, spannend, weihnachten. Gespeichert sind jeweils 30-s-Ausschnitte, die auf einem
+Beat beginnen. Neu zusammenstellen: `python tools/music_pool.py`. Anhören: `hoerliste.html` (nur lokal) im Browser öffnen.
+
+## Was öffentlich ist und was nicht
+- Öffentlich: Programmcode, Liste der geposteten Werke (`state.json`), Lauf-Protokolle, fertige Videos (Artifacts).
+- **Nie** öffentlich: Meta-Token, Musik-Schlüssel (nur als GitHub-Secrets), Instagram-Statistik (wird jeden Tag
+  frisch geholt und nur als Gewichte wie „groesse 1.3“ gespeichert, Zahlen erscheinen nicht im Protokoll).
+
+## Dateien
+- `reels.py`: Auswahl, Bildanalyse, Schnitt, Texte (nur Python-Standardbibliothek + ffmpeg)
+- `post_meta.py`: Posten über die Meta Graph API (Reel + Story auf Instagram und der Facebook-Seite)
+- `insights.py`: Lernschleife (Instagram-Statistik → Gewichte in `state.json`)
+- `music/tracks.json`: Stimmung, Tempo, Quelle, Lizenz; `music-enc/`: die Musik, verschlüsselt
+- `fonts/`: Playfair Display + Lato (SIL Open Font License, `fonts/OFL.txt`), wie auf crelala.de
+- `tools/`: Musik-Werkzeug, Schrift-Umwandlung

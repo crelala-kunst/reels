@@ -1,0 +1,161 @@
+# Reel des Tages: jeden Abend um 19:00 ein Video aus einem Werk von crelala.de.
+# GitHub-Zeitpläne kommen oft verspätet oder fallen aus. Deshalb gibt es viele Startzeiten (alle 30 Min.). Der erste Lauf
+# ab 18:30 (deutsche Zeit) schneidet und postet um 19:00. Alle weiteren sehen „heute schon gepostet“ und hören sofort auf.
+# Kommt der erste Lauf erst nach 19:00, postet er sofort, spätestens bis 22:00.
+# Schalter: Repo → Settings → Secrets and variables → Actions → Variables → POST_MODE
+#   vorschau = Video machen, nicht posten (zum Herunterladen unter Actions → Lauf → Artifacts)
+#   live     = Video machen und auf Instagram + Facebook posten
+#   aus      = Pause, nichts passiert
+name: Reel des Tages
+
+on:
+  schedule:                        # UTC: deckt 18:22–22:52 deutscher Zeit ab, im Sommer wie im Winter
+    - cron: '22,52 16-20 * * *'      # öffentliches Repo: Zeitpläne laufen zuverlässig (bei privaten Gratis-Repos nicht)
+  workflow_dispatch:               # Knopf "Run workflow" unter Actions
+    inputs:
+      vorlage:
+        description: 'Vorlage erzwingen (leer = automatisch): groesse, detail, kuenstler3, geschenk'
+        required: false
+        default: ''
+      wecker:
+        description: 'ja = Start vom externen Wecker (gleiche Regeln wie Zeitplan: ab 18:30, Post 19:00, nie doppelt)'
+        required: false
+        default: ''
+  push:                            # nach Code-Änderungen: Testlauf, postet nie
+    branches: [main]
+    paths: ['reels.py', 'post_meta.py', 'insights.py', 'music/**', 'music-enc/**', '.github/workflows/reel.yml']
+
+permissions:
+  contents: write                  # state.json (Gedächtnis) zurückspeichern
+  actions: read                    # Wochenpaket: Videos der letzten Tage einsammeln
+
+concurrency:
+  group: reel
+  cancel-in-progress: false
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ github.event_name == 'push' && 'test' || (vars.POST_MODE || 'vorschau') }}
+      AUTO: ${{ github.event_name == 'schedule' || github.event.inputs.wecker == 'ja' }}   # automatic start (not by hand)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false     # token only in the step that saves state.json
+
+      - name: Modus + richtige Zeit + heute schon erledigt?
+        run: |
+          skip() { echo "MODE=aus" >> "$GITHUB_ENV"; echo "Übersprungen: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          if [ "$AUTO" = true ]; then
+            hm=$(TZ=Europe/Berlin date +%H%M)
+            [ "$hm" -ge 1830 ] || skip "zu früh ($hm Uhr)"
+            [ "$hm" -le 2200 ] || skip "zu spät ($hm Uhr)"
+            today=$(TZ=Europe/Berlin date +%F)
+            done=$(python -c "import json,sys; h=json.load(open('state.json'))['history']; print(any(x['date']=='$today' and (x.get('ig') or '$MODE'!='live') for x in h))")
+            [ "$done" = False ] || skip "heute schon erledigt"
+          fi
+          echo "Modus heute **$MODE**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Instagram-Zahlen holen + lernen (was läuft gut?)
+        if: env.MODE == 'live'
+        continue-on-error: true          # never blocks the daily post
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+        run: python insights.py
+
+      - name: ffmpeg holen (feste Version mit Prüfsumme, sonst Ubuntu-Paket)
+        if: env.MODE != 'aus'
+        env:
+          FF_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45/ffmpeg-n9.1-7-gb19b76de55-linux64-gpl-9.1.tar.xz
+          FF_SHA256: 1baa4ab43583a6c9882e7c7e61ed3bf16f8f09254c9a4265d616c30fe1fdf173
+        run: |
+          if curl -fsSL -o ff.tar.xz "$FF_URL" && echo "$FF_SHA256  ff.tar.xz" | sha256sum -c -; then
+            mkdir ff && tar xJf ff.tar.xz -C ff --strip-components=1
+            echo "$PWD/ff/bin" >> "$GITHUB_PATH"
+          else
+            echo "::warning::Fester ffmpeg-Build nicht verfügbar oder Prüfsumme falsch – nehme Ubuntu-Paket"
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Musik entschlüsseln (liegt im öffentlichen Repo nur verschlüsselt, Lizenz)
+        if: env.MODE != 'aus'
+        env:
+          MUSIC_KEY: ${{ secrets.MUSIC_KEY }}
+        run: |
+          [ -n "$MUSIC_KEY" ] || { echo "::error::Secret MUSIC_KEY fehlt"; exit 1; }
+          for f in music-enc/*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -pass env:MUSIC_KEY -in "$f" -out "music/$(basename "$f" .enc)"
+          done
+          echo "$(ls music/*.m4a | wc -l) Musikstücke bereit"
+
+      - name: Video schneiden
+        id: reel
+        if: env.MODE != 'aus'
+        env:
+          VORLAGE: ${{ github.event.inputs.vorlage }}
+        run: python reels.py --template "$VORLAGE"
+
+      - name: Video + Texte zum Herunterladen
+        if: env.MODE != 'aus'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.reel.outputs.name }}
+          path: ${{ steps.reel.outputs.dir }}
+          retention-days: 30
+
+      - name: Auf Instagram + Facebook posten, Reel + Story (geplante Läufe warten bis 19:00)
+        id: post
+        if: env.MODE == 'live'
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_LOCATION_ID: ${{ vars.IG_LOCATION_ID }}
+        run: |
+          if [ "$AUTO" = true ]; then
+            now=$(date +%s); target=$(TZ=Europe/Berlin date -d 'today 19:00' +%s)
+            if [ "$now" -lt "$target" ]; then echo "Warte $(( (target-now)/60 )) Min. bis 19:00"; sleep $((target-now)); fi
+          fi
+          python post_meta.py "${{ steps.reel.outputs.dir }}"
+
+      - name: Gedächtnis speichern (state.json)
+        if: always() && steps.reel.outcome == 'success' && (env.MODE == 'vorschau' || env.MODE == 'live')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Posten fehlgeschlagen und nichts auf Instagram? Dann nicht merken -> nächster Start versucht es nochmal.
+          if [ "$MODE" = live ] && [ "${{ steps.post.outcome }}" != success ]; then
+            python -c "import json,sys; sys.exit(0 if json.load(open('state.json'))['history'][-1].get('ig') else 1)" || exit 0
+          fi
+          git config user.name "crelala-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git commit -m "Reel ${{ steps.reel.outputs.name }}" || exit 0
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git pull --rebase -q "$remote" main && git push -q "$remote" HEAD:main
+
+      - name: Wochenpaket sammeln (sonntags, für TikTok + YouTube)
+        if: (env.MODE == 'vorschau' || env.MODE == 'live') && env.AUTO == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(TZ=Europe/Berlin date +%u)" = 7 ] || exit 0
+          mkdir -p woche
+          cp -r "${{ steps.reel.outputs.dir }}" woche/
+          for id in $(gh run list --workflow reel.yml --limit 12 --json databaseId,conclusion,event \
+                      -q '.[] | select(.conclusion=="success" and .event!="push") | .databaseId' | head -6); do
+            gh run download "$id" -D woche || true
+          done
+          echo "Wochenpaket: $(ls woche | wc -l) Videos" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wochenpaket zum Herunterladen
+        if: hashFiles('woche/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: wochenpaket-${{ steps.reel.outputs.name }}
+          path: woche
+          retention-days: 30
