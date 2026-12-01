@@ -329,10 +329,12 @@ def single_work(tpl, w, mood, rnd, hook):
 
 
 def multi_work(tpl, ws, mood, rnd, hook, question):
-    opener = max((img((w['details'] or [w['main']])[0]) for w in ws), key=striking)   # most eye-catching of the 3
-    segs = [dict(img=opener, mode='cover', beats=0, z=(1.12, 1.0), dark=.22, texts=[
-        dict(text=hook, font=PF_BI, size=88, y=520, pop=.12),
-        dict(text=question, font=LATO_B, size=60, y=820, beat=1, box=True)])]
+    # opener: the most eye-catching WHOLE work (not a crop), true colours (only the blurred background is darkened),
+    # text above and below the work instead of on top of it
+    opener = max((img(w['main']) for w in ws), key=striking)
+    segs = [dict(img=opener, mode='fit', box=(980, 1000), yc=1000, dark=.35, beats=0, z=(1.06, 1.0), texts=[
+        dict(text=hook, font=PF_BI, size=84, y=215, pop=.12),
+        dict(text=question, font=LATO_B, size=50, y=1590, beat=1, box=True)])]
     for i, w in enumerate(ws):
         segs.append(dict(img=img(w['main']), mode='fit', box=(900, 1000), yc=870, beats=0, z=(1.0, 1.06), sweep=.5, tr='slideleft',
                          texts=[dict(text=str(i + 1), font=PF_B, size=150, y=165),
@@ -371,7 +373,7 @@ def quality(w, full):
             for u in w['details'][:2]:
                 p = img(u)
                 dw, dh = probe_size(p)
-                if min(dw, dh) < 500:
+                if min(dw, dh) < 900:
                     reason = f'Detailbild zu klein ({dw}×{dh})'
                 elif tone(p)[1] < 10:
                     reason = 'Detailbild ohne Struktur'
@@ -480,7 +482,7 @@ def is_print(w):
 
 
 def hashtags(ws, day):
-    """5 tags: 1 broad + 1 technique + 1 style + 1 season + #originalkunst (Instagram: 3-5 relevant tags)."""
+    """5 tags (Instagram max. 5): own brand tag + technique + style + season + original/print."""
     t = ' '.join(w['type'] + ' ' + w['material'] + ' ' + w['name'] for w in ws).lower()
     pick = lambda table: next((tag for rx, tag in table if re.search(rx, t)), None)
     season = '#kunstgeschenk' if day.month == 12 and day.day <= 24 else '#kunstfürszuhause'
@@ -490,7 +492,7 @@ def hashtags(ws, day):
             mid.append(fill)
     prints = sum(is_print(w) for w in ws)
     last = '#kunstdruck' if prints == len(ws) else '#kunstgalerie' if prints else '#originalkunst'
-    return ['#kunstkaufen'] + mid + [season, last]
+    return ['#CrelalaKunst'] + mid + [season, last]
 
 
 def sentences(text, limit=230, skip=''):
@@ -514,7 +516,7 @@ def captions(tpl, ws, day):
                  f"🖼 {w['material']} · {w['size']}{kind}", f"💶 {euro(w['price'])}"]
     else:
         word = 'Werke' if any(is_print(w) for w in ws) else 'Originale'
-        lines = [f"3 {word} von {ws[0]['artist']} · Kunst direkt vom Künstler kaufen" if tpl == 'kuenstler3'
+        lines = [f"3 {word} von {ws[0]['artist']} · Kunst online kaufen bei CRELALA" if tpl == 'kuenstler3'
                  else f"Geschenkidee: 3 {word} bis 400 € · Kunst {'zu Weihnachten ' if day.month == 12 else ''}verschenken", '']
         for i, w in enumerate(ws):
             lines.append(f"{i + 1}️⃣ „{w['name']}“{'' if tpl == 'kuenstler3' else ' von ' + w['artist']} · {w['size']} · {euro(w['price'])}")
@@ -569,7 +571,7 @@ def run(date, tpl=None):
     if tpl in ('detail', 'groesse'):
         segs, sec = single_work(tpl, ws[0], mood, rnd, hook)
     else:
-        segs, sec = multi_work(tpl, ws, mood, rnd, hook, 'Originale aus\nunserer Galerie' if tpl == 'geschenk' else 'Direkt vom\nKünstler')
+        segs, sec = multi_work(tpl, ws, mood, rnd, hook, 'Originale aus\nunserer Galerie' if tpl == 'geschenk' else 'Jetzt bei\nCRELALA KUNST')
     B = 60 / track['bpm']
     step = 2 if B < 0.6 else 1                      # fast tracks: cut every 2 beats
     for s, x in zip(segs, sec):
