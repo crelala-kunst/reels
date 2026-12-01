@@ -549,6 +549,33 @@ def template_order(day, state, rnd):
     return order
 
 
+# ---------------------------------------------------------------- posting time (learned per day group)
+SLOTS = ['18:00', '18:30', '19:00', '19:30', '20:00']
+LEARN_AFTER = 35        # evaluated posts before the learned time is used (until then: systematic test plan)
+EXPLORE = 0.25          # afterwards: every ~4th day still tests the plan slot, so changes (season) are noticed
+
+
+def day_group(day):
+    """Mo-Do / Fr / Sa-So: enough posts per group to learn from within 1-2 months."""
+    return 'mo-do' if day.weekday() <= 3 else 'fr' if day.weekday() == 4 else 'sa-so'
+
+
+def plan_slot(day):
+    """Test plan: each weekday walks through all 5 times on 5 consecutive weeks; neighbouring days differ."""
+    week = (day.toordinal() - 1) // 7          # continuous week count (ISO weeks jump 53 -> 1 at new year)
+    return SLOTS[(week + day.weekday()) % len(SLOTS)]
+
+
+def pick_slot(day, state):
+    lrn = state.get('learn', {})
+    rnd = random.Random(day.isoformat() + '-slot')
+    if lrn.get('posts', 0) < LEARN_AFTER or rnd.random() < EXPLORE:
+        return plan_slot(day), 'Test'
+    grp = day_group(day)
+    score = {s: lrn.get('slot_group', {}).get(f'{grp} {s}', lrn.get('slot', {}).get(s, 1.0)) for s in SLOTS}
+    return max(SLOTS, key=lambda s: (score[s], s == '19:00')), 'gelernt'
+
+
 def run(date, tpl=None):
     day = dt.date.fromisoformat(date)
     rnd = random.Random(date)
@@ -564,6 +591,7 @@ def run(date, tpl=None):
     if not ws:
         raise SystemExit('Kein Werk hat die Qualitätsprüfung bestanden: ' + '; '.join(f"{w['name']}: {r}" for w, r in REJECTED[:10]))
     mood = pick_mood(ws, tpl, day, rnd)
+    slot, why = pick_slot(day, state)
     track = pick_track(mood, state, rnd)
     hooks = [h for h in HOOKS[tpl] if not (is_print(ws[0]) and 'von Hand' in h)] or HOOKS[tpl]   # photos/prints aren't hand-painted
     raw_hook = rnd.choices(hooks, weights=[learned(state, 'hook', h) for h in hooks])[0]
@@ -583,25 +611,25 @@ def run(date, tpl=None):
     open(f'{out_dir}/caption_instagram.txt', 'w', encoding='utf-8').write(ig)
     open(f'{out_dir}/caption_facebook.txt', 'w', encoding='utf-8').write(fb)
     meta = dict(date=date, template=tpl, mood=mood, track=track['file'], track_title=f"{track['title']} – {track['artist']} (Mixkit)",
-                bpm=track['bpm'], seconds=round(total, 2), cover_at=cover_at, hook=raw_hook,
+                bpm=track['bpm'], seconds=round(total, 2), cover_at=cover_at, hook=raw_hook, post_at=slot,
                 works=[{k: w[k] for k in ('id', 'name', 'artist', 'price', 'link')} for w in ws])
     json.dump(meta, open(f'{out_dir}/meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     state['history'].append(dict(date=date, template=tpl, ids=[w['id'] for w in ws], artist=ws[0]['artist'], track=track['file'],
-                                 mood=mood, hook=raw_hook, seconds=round(total, 2)))
+                                 mood=mood, hook=raw_hook, seconds=round(total, 2), slot=slot))
     json.dump(state, open('state.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if os.environ.get('GITHUB_OUTPUT'):                  # hand over to the next workflow steps
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
-            f.write(f'dir={out_dir}\nname={os.path.basename(out_dir)}\n')
+            f.write(f'dir={out_dir}\nname={os.path.basename(out_dir)}\npost_at={slot}\n')
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         works_md = ', '.join(f"[{w['name']} ({w['artist']})]({w['link']})" for w in ws)
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
-            f.write(f"## Reel {date}: {tpl}\n\n- Werke: {works_md}\n"
+            f.write(f"## Reel {date}: {tpl}\n\n- Posten um **{slot} Uhr** ({why}, {day_group(day)})\n- Werke: {works_md}\n"
                     f"- Musik: {meta['track_title']}, Stimmung {mood}, {track['bpm']:.0f} BPM\n- Länge: {total:.1f} s\n\n"
                     f"### Text Instagram\n\n```\n{ig}\n```\n")
             if REJECTED:
                 f.write('\n### Von der Qualitätsprüfung aussortiert\n\n'
                         + ''.join(f"- {w['name']} ({w['artist']}): {r}\n" for w, r in REJECTED))
-    print(f"{date} {tpl:10} {mood:11} {track['file']:22} {total:5.1f}s  " + ' | '.join(f"{w['name']} ({w['artist']})" for w in ws))
+    print(f"{date} {slot} {tpl:10} {mood:11} {track['file']:22} {total:5.1f}s  " + ' | '.join(f"{w['name']} ({w['artist']})" for w in ws))
 
 
 if __name__ == '__main__':

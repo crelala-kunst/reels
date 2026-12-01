@@ -25,6 +25,20 @@ except Exception:                                  # Windows without tzdata (loc
     BERLIN = dt.timezone(dt.timedelta(hours=1))
 
 
+SLOTS = ['18:00', '18:30', '19:00', '19:30', '20:00']     # same as reels.py
+
+
+def day_group(day):
+    return 'mo-do' if day.weekday() <= 3 else 'fr' if day.weekday() == 4 else 'sa-so'
+
+
+def time_slot(t):
+    """Nearest posting slot if the reel went out within 14 min of it (processing takes a few minutes), else None."""
+    mins = t.hour * 60 + t.minute
+    best = min(SLOTS, key=lambda s: abs(int(s[:2]) * 60 + int(s[3:]) - mins))
+    return best if abs(int(best[:2]) * 60 + int(best[3:]) - mins) <= 14 else None
+
+
 def value(item):
     v = (item.get('values') or [{}])[0].get('value')
     return v if v is not None else (item.get('total_value') or {}).get('value')
@@ -63,7 +77,7 @@ def learn(stats, today):
     med = statistics.median(raw) or 1
     rel = [min(4.0, max(0.25, r / med)) for r in raw]
     out = {'posts': len(posts), 'updated': today.isoformat()}
-    for kind in ('template', 'track', 'mood', 'hook'):
+    for kind in ('template', 'track', 'mood', 'hook', 'slot', 'slot_group'):
         groups = {}
         for s, r in zip(posts, rel):
             if s.get(kind):
@@ -80,7 +94,7 @@ def main():
     state = json.load(open('state.json', encoding='utf-8'))
     today = dt.datetime.now(BERLIN).date()
     ig = os.environ.get('IG_USER_ID') or discover(token)[0]
-    media = call('GET', f'{API}/{ig}/media', dict(fields='id,timestamp,media_product_type,permalink', limit=40,
+    media = call('GET', f'{API}/{ig}/media', dict(fields='id,timestamp,media_product_type,permalink', limit=70,
                                                  access_token=token)).get('data', [])
     by_ig = {h['ig']: h for h in state['history'] if h.get('ig')}
     stats = {}                     # fetched fresh every day, never saved: the repo is public
@@ -88,7 +102,8 @@ def main():
     for m in media:
         if m.get('media_product_type') != 'REELS':
             continue
-        posted = dt.datetime.strptime(m['timestamp'], '%Y-%m-%dT%H:%M:%S%z').astimezone(BERLIN).date()
+        posted_at = dt.datetime.strptime(m['timestamp'], '%Y-%m-%dT%H:%M:%S%z').astimezone(BERLIN)
+        posted = posted_at.date()
         if (today - posted).days > MAX_AGE:
             continue
         h = by_ig.get(m['id'])
@@ -99,6 +114,9 @@ def main():
                 continue                           # not one of ours (posted by hand)
             used.add(id(h))
         s = dict(date=posted.isoformat(), **{k: h.get(k) for k in ('template', 'track', 'mood', 'hook', 'seconds')})
+        slot = time_slot(posted_at)                # real publishing time from Instagram (late/manual posts count right)
+        if slot:
+            s.update(slot=slot, slot_group=f'{day_group(posted)} {slot}')
         s.update(media_insights(token, m['id']))
         stats[m['id']] = s
     state.pop('stats', None)

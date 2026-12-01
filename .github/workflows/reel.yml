@@ -1,7 +1,8 @@
-# Reel des Tages: jeden Abend um 19:00 ein Video aus einem Werk von crelala.de.
-# GitHub-Zeitpläne kommen oft verspätet oder fallen aus. Deshalb gibt es viele Startzeiten (alle 30 Min.). Der erste Lauf
-# ab 18:30 (deutsche Zeit) schneidet und postet um 19:00. Alle weiteren sehen „heute schon gepostet“ und hören sofort auf.
-# Kommt der erste Lauf erst nach 19:00, postet er sofort, spätestens bis 22:00.
+# Reel des Tages: jeden Abend ein Video aus einem Werk von crelala.de, gepostet zwischen 18:00 und 20:00.
+# Die Uhrzeit wählt reels.py (pick_slot): erst ein fester Testplan, danach die gelernte beste Zeit je Tagesgruppe.
+# Gestartet wird vom externen Wecker (cron-job.org, 17:35 + Reserve 18:35/19:35/20:35) und zusätzlich vom GitHub-Zeitplan.
+# Der erste Lauf ab 17:30 schneidet und wartet bis zur Uhrzeit des Tages. Alle weiteren sehen „heute schon gepostet“
+# und hören sofort auf. Ist die Uhrzeit schon vorbei, wird sofort gepostet, spätestens bis 22:00.
 # Schalter: Repo → Settings → Secrets and variables → Actions → Variables → POST_MODE
 #   vorschau = Video machen, nicht posten (zum Herunterladen unter Actions → Lauf → Artifacts)
 #   live     = Video machen und auf Instagram + Facebook posten
@@ -9,8 +10,8 @@
 name: Reel des Tages
 
 on:
-  schedule:                        # UTC: deckt 18:22–22:52 deutscher Zeit ab, im Sommer wie im Winter
-    - cron: '22,52 16-20 * * *'      # öffentliches Repo: Zeitpläne laufen zuverlässig (bei privaten Gratis-Repos nicht)
+  schedule:                        # UTC: Reserve, deckt ca. 17:22–22:52 deutscher Zeit ab, im Sommer wie im Winter
+    - cron: '22,52 15-20 * * *'      # nur Reserve: GitHub-Zeitpläne kommen unzuverlässig, Hauptstart = Wecker
   workflow_dispatch:               # Knopf "Run workflow" unter Actions
     inputs:
       vorlage:
@@ -18,7 +19,7 @@ on:
         required: false
         default: ''
       wecker:
-        description: 'ja = Start vom externen Wecker (gleiche Regeln wie Zeitplan: ab 18:30, Post 19:00, nie doppelt)'
+        description: 'ja = Start vom externen Wecker (gleiche Regeln wie Zeitplan: ab 17:30, Post zur Uhrzeit des Tages, nie doppelt)'
         required: false
         default: ''
   push:                            # nach Code-Änderungen: Testlauf, postet nie
@@ -36,7 +37,7 @@ concurrency:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 200              # may wait up to ~2.5 h for the posting time
     env:
       MODE: ${{ github.event_name == 'push' && 'test' || (vars.POST_MODE || 'vorschau') }}
       AUTO: ${{ github.event_name == 'schedule' || github.event.inputs.wecker == 'ja' }}   # automatic start (not by hand)
@@ -50,7 +51,7 @@ jobs:
           skip() { echo "MODE=aus" >> "$GITHUB_ENV"; echo "Übersprungen: $1" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
           if [ "$AUTO" = true ]; then
             hm=$(TZ=Europe/Berlin date +%H%M)
-            [ "$hm" -ge 1830 ] || skip "zu früh ($hm Uhr)"
+            [ "$hm" -ge 1730 ] || skip "zu früh ($hm Uhr)"
             [ "$hm" -le 2200 ] || skip "zu spät ($hm Uhr)"
             today=$(TZ=Europe/Berlin date +%F)
             done=$(python -c "import json,sys; h=json.load(open('state.json'))['history']; print(any(x['date']=='$today' and (x.get('ig') or '$MODE'!='live') for x in h))")
@@ -107,7 +108,7 @@ jobs:
           path: ${{ steps.reel.outputs.dir }}
           retention-days: 30
 
-      - name: Auf Instagram + Facebook posten, Reel + Story (geplante Läufe warten bis 19:00)
+      - name: Auf Instagram + Facebook posten, Reel + Story (automatische Läufe warten bis zur Uhrzeit des Tages)
         id: post
         if: env.MODE == 'live'
         env:
@@ -115,10 +116,11 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_LOCATION_ID: ${{ vars.IG_LOCATION_ID }}
+          POST_AT: ${{ steps.reel.outputs.post_at || '19:00' }}
         run: |
           if [ "$AUTO" = true ]; then
-            now=$(date +%s); target=$(TZ=Europe/Berlin date -d 'today 19:00' +%s)
-            if [ "$now" -lt "$target" ]; then echo "Warte $(( (target-now)/60 )) Min. bis 19:00"; sleep $((target-now)); fi
+            now=$(date +%s); target=$(TZ=Europe/Berlin date -d "today $POST_AT" +%s)
+            if [ "$now" -lt "$target" ]; then echo "Warte $(( (target-now)/60 )) Min. bis $POST_AT"; sleep $((target-now)); fi
           fi
           python post_meta.py "${{ steps.reel.outputs.dir }}"
 
