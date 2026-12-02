@@ -5,7 +5,7 @@ python reels.py --date 2026-12-01 [--template groesse|detail|kuenstler3|geschenk
 Every day:  feed -> pick work(s) by rules -> analyse images -> music + beat grid -> render 1080x1920
             -> captions + hashtags -> out/<date>-<template>/ ; state.json remembers what was shown.
 """
-import argparse, datetime as dt, json, os, random, re, subprocess, urllib.parse, urllib.request
+import argparse, datetime as dt, json, math, os, random, re, subprocess, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 FEED = 'https://crelala.de/?crelala_feed=google'
@@ -217,9 +217,21 @@ def drawtexts(name, i, t, lead):
     return ','.join(out)
 
 
+PAD_FRAMES = 3             # extra frames per segment; the final -t cuts the reel to its exact length
+
+
+def check_length(path, total):
+    """Never hand on a reel whose picture ends before the music (02.12.2026: 3.1 s picture, 14 s sound)."""
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,duration', '-of', 'csv=p=0', path],
+                       capture_output=True, text=True)
+    d = {k: float(v) for k, v in (l.split(',')[:2] for l in r.stdout.split() if ',' in l and l.split(',')[1] not in ('', 'N/A'))}
+    if d.get('video', 0) < total - 0.2 or d.get('audio', 0) < total - 0.2:
+        raise SystemExit(f'Video kaputt: Bild {d.get("video", 0):.1f} s, Ton {d.get("audio", 0):.1f} s, soll {total:.1f} s – nicht posten')
+
+
 def render_segment(name, s, length, lead, punch):
     b = base_still(name, s)
-    n = max(2, int(round(length * FPS)))
+    n = max(2, math.ceil(length * FPS - 1e-6) + PAD_FRAMES)   # spare frames: a segment that ends early stops the xfade chain
     z0, z1 = s.get('z', (1.0, 1.06))
     (fx0, fy0), (fx1, fy1) = s.get('f0', (.5, .5)), s.get('f1', s.get('f0', (.5, .5)))
     ease = f"(0.5-0.5*cos(PI*min(on/{n - 1}\\,1)))"
@@ -268,6 +280,7 @@ def render(segs, mood, track, out_dir, rnd):
                '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
                '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', f'{total:.3f}', out])
     os.remove(music)
+    check_length(out, total)
     cover_at = round(bounds[1] + 0.6, 2)
     ff(['-ss', f'{cover_at:.2f}', '-i', out, '-frames:v', '1', '-q:v', '3', f'{out_dir}/cover.jpg'])
     return out, total, cover_at

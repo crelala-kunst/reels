@@ -43,6 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main                      # newest carousel_state.json, also for runs that waited in the queue
           persist-credentials: false
 
       - name: Modus + Uhrzeit + darf heute ein Karussell kommen?

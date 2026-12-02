@@ -2,7 +2,7 @@
 # Die Uhrzeit wählt reels.py (pick_slot): erst ein fester Testplan, danach die gelernte beste Zeit je Tagesgruppe.
 # Gestartet wird vom externen Wecker (cron-job.org, 17:35 + Reserve 18:35/19:35/20:35) und zusätzlich vom GitHub-Zeitplan.
 # Der erste Lauf ab 17:30 schneidet und wartet bis zur Uhrzeit des Tages. Alle weiteren sehen „heute schon gepostet“
-# und hören sofort auf. Ist die Uhrzeit schon vorbei, wird sofort gepostet, spätestens bis 22:00.
+# und hören auf (Prüfung beim Start und noch einmal direkt vor dem Posten, gegen den neuesten Stand auf GitHub). Ist die Uhrzeit schon vorbei, wird sofort gepostet, spätestens bis 22:00.
 # Schalter: Repo → Settings → Secrets and variables → Actions → Variables → POST_MODE
 #   vorschau = Video machen, nicht posten (zum Herunterladen unter Actions → Lauf → Artifacts)
 #   live     = Video machen und auf Instagram + Facebook posten
@@ -44,6 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main                      # newest state.json: a queued run must see what the run before it posted
           persist-credentials: false     # token only in the step that saves state.json
 
       - name: Modus + richtige Zeit + heute schon erledigt?
@@ -122,6 +123,14 @@ jobs:
             now=$(date +%s); target=$(TZ=Europe/Berlin date -d "today $POST_AT" +%s)
             if [ "$now" -lt "$target" ]; then echo "Warte $(( (target-now)/60 )) Min. bis $POST_AT"; sleep $((target-now)); fi
           fi
+          # Last check right before posting, against the newest state on GitHub (02.12.2026: two runs posted the same evening).
+          today=$(TZ=Europe/Berlin date +%F)
+          git fetch -q origin main
+          if git show origin/main:state.json | python -c "import json,sys; h=json.load(sys.stdin)['history']; sys.exit(0 if any(x['date']=='$today' and x.get('ig') for x in h) else 1)"; then
+            echo "DOPPELT=ja" >> "$GITHUB_ENV"
+            echo "Übersprungen: heute wurde schon gepostet (Prüfung direkt vor dem Posten)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python post_meta.py "${{ steps.reel.outputs.dir }}"
 
       - name: Gedächtnis speichern (state.json)
@@ -129,6 +138,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          [ -z "$DOPPELT" ] || exit 0      # nothing posted by this run -> nothing to remember
           # Posten fehlgeschlagen und nichts auf Instagram? Dann nicht merken -> nächster Start versucht es nochmal.
           if [ "$MODE" = live ] && [ "${{ steps.post.outcome }}" != success ]; then
             python -c "import json,sys; sys.exit(0 if json.load(open('state.json'))['history'][-1].get('ig') else 1)" || exit 0
