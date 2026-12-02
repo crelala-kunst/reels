@@ -61,7 +61,7 @@ jobs:
           if [ "$MODE" = live ]; then
             why=$(python carousel.py --check) || skip "$why"
           elif [ "$MODE" = vorschau ]; then
-            echo "Prüfung (nur Anzeige, Vorschau): $(python carousel.py --check || true)" >> "$GITHUB_STEP_SUMMARY"
+            echo "Prüfung (nur Anzeige, Vorschau): $(python carousel.py --check || true)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           echo "Modus heute **$MODE**" >> "$GITHUB_STEP_SUMMARY"
 
