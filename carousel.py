@@ -1,4 +1,4 @@
-"""CRELALA Karussell (Instagram + Facebook), 3–4 times a week around 14:30. See .github/workflows/carousel.yml.
+"""CRELALA Karussell (Instagram + Facebook), 3–4 times a week around 12:00. See .github/workflows/carousel.yml.
 
 python carousel.py --check            -> may we post today? (exit 0 = yes, prints the reason otherwise; needs META_TOKEN)
 python carousel.py [--date D] [--theme kuenstler|thema|preis|geschenk]   -> render out/karussell-<date>/

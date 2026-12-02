@@ -1,7 +1,7 @@
-# Karussell: 3–4 Mal pro Woche um 14:30 ein Foto-Karussell (Seite 1 = kurzes Video mit Musik) auf Instagram + Facebook.
+# Karussell: 3–4 Mal pro Woche um 12:00 ein Foto-Karussell (Seite 1 = kurzes Video mit Musik) auf Instagram + Facebook.
 # Andere Werke als in den Reels. Fällt aus, wenn heute schon etwas gepostet wurde (z. B. ein Reel von Hand am Vormittag),
 # wenn gestern schon ein Karussell kam oder diese Woche schon 4 kamen. Regeln: carousel.py (oben im Text).
-# Gestartet vom externen Wecker (cron-job.org 13:35 + Reserve 14:35/15:35) und zusätzlich vom GitHub-Zeitplan.
+# Gestartet vom externen Wecker (cron-job.org 11:15 + Reserve 12:15/13:15) und zusätzlich vom GitHub-Zeitplan.
 # Schalter: Repo → Settings → Secrets and variables → Actions → Variables → CAROUSEL_MODE
 #   vorschau = Karussell machen, nicht posten (zum Ansehen unter Actions → Lauf → Artifacts)
 #   live     = machen und posten
@@ -10,7 +10,7 @@ name: Karussell
 
 on:
   schedule:
-    - cron: '17,47 12-14 * * *'      # UTC, nur Reserve (GitHub-Zeitpläne kommen unzuverlässig)
+    - cron: '17,47 9-11 * * *'       # UTC, nur Reserve (GitHub-Zeitpläne kommen unzuverlässig)
   workflow_dispatch:
     inputs:
       thema:
@@ -39,7 +39,7 @@ jobs:
     env:
       MODE: ${{ github.event_name == 'push' && 'test' || (vars.CAROUSEL_MODE || 'vorschau') }}
       AUTO: ${{ github.event_name == 'schedule' || github.event.inputs.wecker == 'ja' }}
-      POST_AT: '14:30'
+      POST_AT: '12:00'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,8 +55,8 @@ jobs:
           [ "$MODE" != aus ] || skip "Schalter steht auf aus"
           if [ "$AUTO" = true ]; then
             hm=$(TZ=Europe/Berlin date +%H%M)
-            [ "$hm" -ge 1330 ] || skip "zu früh ($hm Uhr)"
-            [ "$hm" -le 1700 ] || skip "zu spät ($hm Uhr)"
+            [ "$hm" -ge 1100 ] || skip "zu früh ($hm Uhr)"
+            [ "$hm" -le 1400 ] || skip "zu spät ($hm Uhr)"
           fi
           if [ "$MODE" = live ]; then
             why=$(python carousel.py --check) || skip "$why"
@@ -104,7 +104,7 @@ jobs:
           path: ${{ steps.k.outputs.dir }}
           retention-days: 30
 
-      - name: Bis 14:30 warten, nochmal prüfen, posten
+      - name: Bis 12:00 warten, nochmal prüfen, posten
         id: post
         if: env.MODE == 'live'
         env:
