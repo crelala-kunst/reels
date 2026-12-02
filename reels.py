@@ -401,6 +401,8 @@ MAX_TRIES = 15          # candidates checked per template (each check downloads 
 
 def choose(works, tpl, state, day, rnd):
     recent_ids = {i for h in state['history'][-90:] for i in h['ids']}
+    if os.path.exists('carousel_state.json'):           # works of the carousels never come back in a reel
+        recent_ids |= {i for h in json.load(open('carousel_state.json', encoding='utf-8'))['history'] for i in h['ids']}
     recent_art = [h['artist'] for h in state['history'][-4:]]
     ok = [w for w in works if w['id'] not in recent_ids and w['artist'] not in recent_art]
     if tpl in ('detail', 'groesse'):
