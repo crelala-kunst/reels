@@ -32,27 +32,43 @@
    "hook": "Kunst von\n{artist}",
    "seconds": 13.83,
    "ig": "18112349225259398"
+  },
+  {
+   "date": "2026-12-02",
+   "template": "kuenstler3",
+   "ids": [
+    "crelala-1310",
+    "crelala-1851",
+    "crelala-1007"
+   ],
+   "artist": "Reinhold Haßlöcher",
+   "track": "ruhig-955.m4a",
+   "mood": "ruhig",
+   "hook": "Kunst von\n{artist}",
+   "seconds": 15.0,
+   "slot": "20:00",
+   "ig": "18140991097639132"
   }
  ],
- "stats": {
-  "18111912461207711": {
-   "date": "2026-11-30",
-   "link": "https://www.instagram.com/reel/DgYFOu9I1uc/",
-   "age": 1,
-   "template": "groesse",
-   "track": "elegant-471.m4a",
-   "mood": null,
-   "hook": null,
-   "seconds": null,
-   "views": 116,
-   "reach": 76,
-   "saved": 0,
-   "shares": 0,
-   "likes": 7,
-   "comments": 0,
-   "total_interactions": 7,
-   "ig_reels_avg_watch_time": 8081
+ "learn": {
+  "posts": 1,
+  "updated": "2026-12-02",
+  "template": {
+   "groesse": 1.0
+  },
+  "track": {
+   "elegant-471.m4a": 1.0
+  },
+  "mood": {},
+  "hook": {},
+  "slot": {
+   "20:00": 1.0
+  },
+  "slot_group": {
+   "mo-do 20:00": 1.0
   }
  },
- "learn": {}
+ "track_scores": {
+  "elegant-471.m4a": 1.0
+ }
 }
