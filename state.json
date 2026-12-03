@@ -48,27 +48,50 @@
    "seconds": 15.0,
    "slot": "20:00",
    "ig": "18140991097639132"
+  },
+  {
+   "date": "2026-12-03",
+   "template": "detail",
+   "ids": [
+    "crelala-1538"
+   ],
+   "artist": "Nadia Kimova",
+   "track": "modern-832.m4a",
+   "mood": "modern",
+   "hook": "Jeder Strich\nvon Hand",
+   "seconds": 12.67,
+   "slot": "18:00",
+   "ig": "18125537935929280"
   }
  ],
  "learn": {
-  "posts": 1,
-  "updated": "2026-12-02",
+  "posts": 2,
+  "updated": "2026-12-03",
   "template": {
-   "groesse": 1.0
+   "kuenstler3": 0.978,
+   "groesse": 1.022
   },
   "track": {
-   "elegant-471.m4a": 1.0
+   "elegant-745.m4a": 0.978,
+   "elegant-471.m4a": 1.022
   },
-  "mood": {},
-  "hook": {},
+  "mood": {
+   "elegant": 0.978
+  },
+  "hook": {
+   "Kunst von\n{artist}": 0.978
+  },
   "slot": {
-   "20:00": 1.0
+   "19:30": 0.978,
+   "20:00": 1.022
   },
   "slot_group": {
-   "mo-do 20:00": 1.0
+   "mo-do 19:30": 0.978,
+   "mo-do 20:00": 1.022
   }
  },
  "track_scores": {
-  "elegant-471.m4a": 1.0
+  "elegant-745.m4a": 0.978,
+  "elegant-471.m4a": 1.022
  }
 }
