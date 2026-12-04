@@ -62,36 +62,53 @@
    "seconds": 12.67,
    "slot": "18:00",
    "ig": "18125537935929280"
+  },
+  {
+   "date": "2026-12-04",
+   "template": "detail",
+   "ids": [
+    "crelala-1399"
+   ],
+   "artist": "Tigran Grigoryan",
+   "track": "elegant-473.m4a",
+   "mood": "elegant",
+   "hook": "Erst das Detail.\nDann das ganze Bild.",
+   "seconds": 13.8,
+   "slot": "18:30",
+   "ig": "18116976188463886"
   }
  ],
  "learn": {
-  "posts": 2,
-  "updated": "2026-12-03",
+  "posts": 3,
+  "updated": "2026-12-04",
   "template": {
-   "kuenstler3": 0.978,
-   "groesse": 1.022
+   "kuenstler3": 0.936,
+   "groesse": 1.048
   },
   "track": {
-   "elegant-745.m4a": 0.978,
-   "elegant-471.m4a": 1.022
+   "ruhig-955.m4a": 0.92,
+   "elegant-745.m4a": 1.0,
+   "elegant-471.m4a": 1.048
   },
   "mood": {
-   "elegant": 0.978
+   "ruhig": 0.92,
+   "elegant": 1.0
   },
   "hook": {
-   "Kunst von\n{artist}": 0.978
+   "Kunst von\n{artist}": 0.936
   },
   "slot": {
-   "19:30": 0.978,
-   "20:00": 1.022
+   "20:00": 0.974,
+   "19:30": 1.0
   },
   "slot_group": {
-   "mo-do 19:30": 0.978,
-   "mo-do 20:00": 1.022
+   "mo-do 20:00": 0.974,
+   "mo-do 19:30": 1.0
   }
  },
  "track_scores": {
-  "elegant-745.m4a": 0.978,
-  "elegant-471.m4a": 1.022
+  "ruhig-955.m4a": 0.92,
+  "elegant-745.m4a": 1.0,
+  "elegant-471.m4a": 1.048
  }
 }
