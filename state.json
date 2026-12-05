@@ -76,39 +76,62 @@
    "seconds": 13.8,
    "slot": "18:30",
    "ig": "18116976188463886"
+  },
+  {
+   "date": "2026-12-05",
+   "template": "kuenstler3",
+   "ids": [
+    "crelala-1675",
+    "crelala-1298",
+    "crelala-1140"
+   ],
+   "artist": "Christa Haack",
+   "track": "elegant-826.m4a",
+   "mood": "elegant",
+   "hook": "Kunst von\n{artist}",
+   "seconds": 14.3,
+   "slot": "19:00",
+   "ig": "17971410078208583"
   }
  ],
  "learn": {
-  "posts": 3,
-  "updated": "2026-12-04",
+  "posts": 4,
+  "updated": "2026-12-05",
   "template": {
-   "kuenstler3": 0.936,
-   "groesse": 1.048
+   "detail": 1.071,
+   "kuenstler3": 0.912,
+   "groesse": 1.015
   },
   "track": {
-   "ruhig-955.m4a": 0.92,
-   "elegant-745.m4a": 1.0,
-   "elegant-471.m4a": 1.048
+   "modern-832.m4a": 1.071,
+   "ruhig-955.m4a": 0.905,
+   "elegant-745.m4a": 0.985,
+   "elegant-471.m4a": 1.015
   },
   "mood": {
-   "ruhig": 0.92,
-   "elegant": 1.0
+   "modern": 1.071,
+   "ruhig": 0.905,
+   "elegant": 0.985
   },
   "hook": {
-   "Kunst von\n{artist}": 0.936
+   "Jeder Strich\nvon Hand": 1.071,
+   "Kunst von\n{artist}": 0.912
   },
   "slot": {
-   "20:00": 0.974,
-   "19:30": 1.0
+   "18:00": 1.071,
+   "20:00": 0.936,
+   "19:30": 0.985
   },
   "slot_group": {
-   "mo-do 20:00": 0.974,
-   "mo-do 19:30": 1.0
+   "mo-do 18:00": 1.071,
+   "mo-do 20:00": 0.936,
+   "mo-do 19:30": 0.985
   }
  },
  "track_scores": {
-  "ruhig-955.m4a": 0.92,
-  "elegant-745.m4a": 1.0,
-  "elegant-471.m4a": 1.048
+  "modern-832.m4a": 1.071,
+  "ruhig-955.m4a": 0.905,
+  "elegant-745.m4a": 0.985,
+  "elegant-471.m4a": 1.015
  }
 }
