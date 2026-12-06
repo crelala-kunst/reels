@@ -92,46 +92,67 @@
    "seconds": 14.3,
    "slot": "19:00",
    "ig": "17971410078208583"
+  },
+  {
+   "date": "2026-12-06",
+   "template": "geschenk",
+   "ids": [
+    "crelala-992",
+    "crelala-15131",
+    "crelala-1534"
+   ],
+   "artist": "Christa Maurer",
+   "track": "weihnachten-504.m4a",
+   "mood": "weihnachten",
+   "hook": "Geschenkidee:\nein echtes Original",
+   "seconds": 13.7,
+   "slot": "19:30",
+   "ig": "18090967361336298"
   }
  ],
  "learn": {
-  "posts": 4,
-  "updated": "2026-12-05",
+  "posts": 5,
+  "updated": "2026-12-06",
   "template": {
-   "detail": 1.071,
-   "kuenstler3": 0.912,
-   "groesse": 1.015
+   "detail": 1.066,
+   "kuenstler3": 0.934,
+   "groesse": 1.024
   },
   "track": {
-   "modern-832.m4a": 1.071,
-   "ruhig-955.m4a": 0.905,
-   "elegant-745.m4a": 0.985,
-   "elegant-471.m4a": 1.015
+   "elegant-473.m4a": 0.995,
+   "modern-832.m4a": 1.088,
+   "ruhig-955.m4a": 0.917,
+   "elegant-745.m4a": 1.0,
+   "elegant-471.m4a": 1.024
   },
   "mood": {
-   "modern": 1.071,
-   "ruhig": 0.905,
-   "elegant": 0.985
+   "elegant": 0.996,
+   "modern": 1.088,
+   "ruhig": 0.917
   },
   "hook": {
-   "Jeder Strich\nvon Hand": 1.071,
-   "Kunst von\n{artist}": 0.912
+   "Erst das Detail.\nDann das ganze Bild.": 0.995,
+   "Jeder Strich\nvon Hand": 1.088,
+   "Kunst von\n{artist}": 0.934
   },
   "slot": {
-   "18:00": 1.071,
-   "20:00": 0.936,
-   "19:30": 0.985
+   "18:30": 0.995,
+   "18:00": 1.088,
+   "20:00": 0.953,
+   "19:30": 1.0
   },
   "slot_group": {
-   "mo-do 18:00": 1.071,
-   "mo-do 20:00": 0.936,
-   "mo-do 19:30": 0.985
+   "fr 18:30": 0.995,
+   "mo-do 18:00": 1.088,
+   "mo-do 20:00": 0.953,
+   "mo-do 19:30": 1.0
   }
  },
  "track_scores": {
-  "modern-832.m4a": 1.071,
-  "ruhig-955.m4a": 0.905,
-  "elegant-745.m4a": 0.985,
-  "elegant-471.m4a": 1.015
+  "elegant-473.m4a": 0.995,
+  "modern-832.m4a": 1.088,
+  "ruhig-955.m4a": 0.917,
+  "elegant-745.m4a": 1.0,
+  "elegant-471.m4a": 1.024
  }
 }
