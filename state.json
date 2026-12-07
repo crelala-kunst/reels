@@ -108,51 +108,71 @@
    "seconds": 13.7,
    "slot": "19:30",
    "ig": "18090967361336298"
+  },
+  {
+   "date": "2026-12-07",
+   "template": "kuenstler3",
+   "ids": [
+    "crelala-1098",
+    "crelala-988",
+    "crelala-1839"
+   ],
+   "artist": "Gabriele Rothweiler",
+   "track": "elegant-639.m4a",
+   "mood": "elegant",
+   "hook": "3 Werke von\n{artist}",
+   "seconds": 11.93,
+   "slot": "19:30",
+   "ig": "18039181817666044"
   }
  ],
  "learn": {
-  "posts": 5,
-  "updated": "2026-12-06",
+  "posts": 6,
+  "updated": "2026-12-07",
   "template": {
-   "detail": 1.066,
-   "kuenstler3": 0.934,
-   "groesse": 1.024
+   "kuenstler3": 0.885,
+   "detail": 1.067,
+   "groesse": 1.013
   },
   "track": {
-   "elegant-473.m4a": 0.995,
-   "modern-832.m4a": 1.088,
-   "ruhig-955.m4a": 0.917,
-   "elegant-745.m4a": 1.0,
-   "elegant-471.m4a": 1.024
+   "elegant-826.m4a": 0.924,
+   "elegant-473.m4a": 1.01,
+   "modern-832.m4a": 1.074,
+   "ruhig-955.m4a": 0.914,
+   "elegant-745.m4a": 0.99,
+   "elegant-471.m4a": 1.013
   },
   "mood": {
-   "elegant": 0.996,
-   "modern": 1.088,
-   "ruhig": 0.917
+   "elegant": 0.949,
+   "modern": 1.074,
+   "ruhig": 0.914
   },
   "hook": {
-   "Erst das Detail.\nDann das ganze Bild.": 0.995,
-   "Jeder Strich\nvon Hand": 1.088,
-   "Kunst von\n{artist}": 0.934
+   "Kunst von\n{artist}": 0.885,
+   "Erst das Detail.\nDann das ganze Bild.": 1.01,
+   "Jeder Strich\nvon Hand": 1.074
   },
   "slot": {
-   "18:30": 0.995,
-   "18:00": 1.088,
-   "20:00": 0.953,
-   "19:30": 1.0
+   "19:00": 0.924,
+   "18:30": 1.01,
+   "18:00": 1.074,
+   "20:00": 0.942,
+   "19:30": 0.99
   },
   "slot_group": {
-   "fr 18:30": 0.995,
-   "mo-do 18:00": 1.088,
-   "mo-do 20:00": 0.953,
-   "mo-do 19:30": 1.0
+   "sa-so 19:00": 0.924,
+   "fr 18:30": 1.01,
+   "mo-do 18:00": 1.074,
+   "mo-do 20:00": 0.942,
+   "mo-do 19:30": 0.99
   }
  },
  "track_scores": {
-  "elegant-473.m4a": 0.995,
-  "modern-832.m4a": 1.088,
-  "ruhig-955.m4a": 0.917,
-  "elegant-745.m4a": 1.0,
-  "elegant-471.m4a": 1.024
+  "elegant-826.m4a": 0.924,
+  "elegant-473.m4a": 1.01,
+  "modern-832.m4a": 1.074,
+  "ruhig-955.m4a": 0.914,
+  "elegant-745.m4a": 0.99,
+  "elegant-471.m4a": 1.013
  }
 }
