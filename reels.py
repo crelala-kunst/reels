@@ -141,16 +141,18 @@ def saturation(path):
 # cut style per mood: crossfade length (s) and zoom "punch" on each cut
 MOODS = {'ruhig': dict(xf=0.45, punch=0.0), 'elegant': dict(xf=0.22, punch=0.025), 'modern': dict(xf=1 / 30, punch=0.06),
          'spannend': dict(xf=0.18, punch=0.045), 'weihnachten': dict(xf=0.3, punch=0.02)}
-RECENT_TRACKS = 10          # a track is not reused within the last N videos
+RECENT_TRACKS = 30          # a track is not reused within the last N videos (100 tracks since 07.12.2026)
 
 
 def pick_track(mood, state, rnd):
-    """Tracks of the mood, not used recently; weight = learned score (Instagram watch time later, default 1)."""
+    """Tracks of the mood, not used recently; weight = learned score (Instagram watch time later, default 1).
+    Small moods run out of fresh tracks first: then fall back to the last 15, then 7 videos, before repeating."""
     tracks = [t for t in json.load(open('music/tracks.json', encoding='utf-8')) if t.get('enabled', True)]
-    recent = [h.get('track') for h in state['history'][-RECENT_TRACKS:]]
+    used = [h.get('track') for h in state['history']]
     scores = state.get('track_scores', {})
-    for pool in ([t for t in tracks if t['mood'] == mood and t['file'] not in recent],
-                 [t for t in tracks if t['mood'] == mood], [t for t in tracks if t['file'] not in recent]):
+    pools = [[t for t in tracks if t['mood'] == mood and t['file'] not in used[-n:]] for n in (RECENT_TRACKS, 15, 7)]
+    pools += [[t for t in tracks if t['mood'] == mood], [t for t in tracks if t['file'] not in used[-RECENT_TRACKS:]]]
+    for pool in pools:
         if pool:
             return rnd.choices(pool, weights=[scores.get(t['file'], 1.0) for t in pool])[0]
     raise SystemExit('music/tracks.json ist leer')

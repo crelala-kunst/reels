@@ -1,9 +1,10 @@
 """Build the music library: Mixkit (Stock Music Free License: social media + commercial OK, no credit needed).
 
 python tools/music_pool.py            -> scrape mood pages, download, analyse, pick 40, write music/*.m4a + music/tracks.json + hoerliste.html
+python tools/music_pool.py --add      -> keep every track in music/tracks.json (file, enabled, learned scores) and add new ones up to TARGET
 Analysis is stdlib-only: tempo (onset autocorrelation + comb search), beat phase, loudest 30 s window starting on a beat.
 """
-import json, math, os, re, subprocess, sys, urllib.request
+import json, math, os, re, subprocess, sys, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, '.cache', 'mixkit')
@@ -15,11 +16,14 @@ CLIP = 30.0                      # seconds kept per track (Reels are <= 17 s)
 
 MOODS = {   # mood -> (Mixkit list pages, how many to keep)
     'ruhig': (['mood/relaxing', 'mood/calm', 'mood/peaceful', 'tag/soft', 'mood/serene', 'mood/tender', 'mood/dreamy'], 10),
-    'elegant': (['mood/elegant', 'tag/cocktail-lounge', 'tag/luxury', 'mood/smooth', 'tag/fashion', 'mood/glamorous'], 10),
+    'elegant': (['mood/elegant', 'tag/cocktail-lounge', 'tag/luxury', 'mood/smooth', 'tag/fashion', 'mood/glamorous',
+                 'mood/romantic', 'genre/jazz', 'genre/lounge'], 10),
     'modern': (['tag/lo-fi', 'mood/upbeat', 'mood/happy', 'tag/lifestyle', 'mood/cheerful', 'mood/positive', 'mood/carefree'], 12),
     'spannend': (['tag/cinematic', 'mood/hopeful', 'mood/mysterious', 'mood/atmospheric'], 4),
     'weihnachten': (['tag/christmas', 'tag/modern-christmas', 'tag/traditional-christmas'], 5),
 }
+TARGET = {'ruhig': 29, 'elegant': 22, 'modern': 28, 'spannend': 11, 'weihnachten': 10}   # --add: 100 in total
+SKIP_IDS = {'218', '272', '531'}   # checked by hand: Africa (no Christmas), Wedding Music, Lullaby Night
 SKIP_GENRE = re.compile(r'corporate|children|kids|country|metal|horror|dubstep|marching|drone|gregorian|bluegrass|ska|sound elements', re.I)
 # genres that fit each mood (art shop, calm brand) -- anything else is skipped
 GENRES = {
@@ -32,11 +36,20 @@ GENRES = {
 BAD_TITLE = re.compile(r'horror|fright|scary|danger|creep|hallow|zombie|sad|tears|lonely|funeral|war|baby|child|daddy|grandma|kid|'
                        r'playhouse|birthday|train|clumsy|alabama|prayer|nightmare|ghost', re.I)
 XMAS = re.compile(r'christmas|santa|holiday|ho ho|xmas|jingle|sleigh', re.I)
+WINTER = re.compile(r'christmas|santa|holiday|ho ho|xmas|jingle|sleigh|winter|snow|freez|seasonal|bells|carol', re.I)
 
 
 def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read()
+    import time
+    for wait in (0, 20, 60, 120):                  # Mixkit answers 429 when asked too fast
+        time.sleep(wait)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+    raise RuntimeError('429 ' + url)
 
 
 def scrape():
@@ -64,8 +77,8 @@ def scrape():
                             dur = int(d.group(1) or 0) * 60 + int(d.group(2) or 0)
                             key = (mood, m.group(1))
                             g, ti = it.get('genre', ''), it.get('name', '')
-                            if (key in seen or dur < 45 or SKIP_GENRE.search(g) or not re.search(GENRES[mood], g, re.I)
-                                    or BAD_TITLE.search(ti) or (mood != 'weihnachten' and XMAS.search(ti))):
+                            if (key in seen or m.group(1) in SKIP_IDS or dur < 45 or SKIP_GENRE.search(g) or not re.search(GENRES[mood], g, re.I)
+                                    or BAD_TITLE.search(ti) or (mood != 'weihnachten' and XMAS.search(ti)) or (mood == 'weihnachten' and not WINTER.search(ti))):
                                 continue
                             seen.add(key)
                             pool.append(dict(id=m.group(1), mood=mood, title=it.get('name', ''), genre=it.get('genre', ''),
@@ -143,13 +156,20 @@ def analyse(path):
 
 
 def main():
+    add = '--add' in sys.argv
     os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    old = json.load(open(os.path.join(OUT, 'tracks.json'), encoding='utf-8')) if add else []
     pool = scrape()
     print('candidates', len(pool), {m: sum(1 for p in pool if p['mood'] == m) for m in MOODS})
     picked = []
-    used_ids = set()
+    used_ids = {t['mixkit_id'] for t in old}
     for mood, (_, keep) in MOODS.items():
+        if add:
+            keep = TARGET[mood] - sum(1 for t in old if t['mood'] == mood)
+            if keep <= 0:
+                continue
         cand = [p for p in pool if p['mood'] == mood and p['id'] not in used_ids][: keep * 3 + 6]
+        cand = [p for p in cand if p['id'] not in used_ids]
         rows = []
         for p in cand:
             f = os.path.join(CACHE, p['id'] + '.mp3')
@@ -165,18 +185,21 @@ def main():
             print(f"  {mood:11} {p['id']:>4} {p['bpm']:6.1f} bpm conf {p['confidence']:4.1f} E {p['energy']:.2f}  {p['title']} [{p['genre']}]")
         rows.sort(key=lambda r: -r[0])
         per_artist = {}
+        for t in old:
+            if t['mood'] == mood:
+                per_artist[t['artist']] = per_artist.get(t['artist'], 0) + 1
         for score, p in rows:
             if sum(1 for q in picked if q['mood'] == mood) >= keep:
                 break
-            if per_artist.get(p['artist'], 0) >= 3:
+            if per_artist.get(p['artist'], 0) >= (5 if add else 3) or p['id'] in used_ids:
                 continue
             per_artist[p['artist']] = per_artist.get(p['artist'], 0) + 1
             used_ids.add(p['id'])
             picked.append(p)
-    for f in os.listdir(OUT):                      # fresh selection
+    for f in os.listdir(OUT) if not add else []:   # fresh selection
         if f.endswith('.m4a'):
             os.remove(os.path.join(OUT, f))
-    tracks = []
+    tracks = list(old)
     for p in picked:
         name = f"{p['mood']}-{p['id']}.m4a"
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(p['start']), '-i', os.path.join(CACHE, p['id'] + '.mp3'), '-t', str(CLIP),
