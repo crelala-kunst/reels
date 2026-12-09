@@ -138,61 +138,78 @@
    "seconds": 12.83,
    "slot": "20:00",
    "ig": "17938631376142419"
+  },
+  {
+   "date": "2026-12-09",
+   "template": "groesse",
+   "ids": [
+    "crelala-1356"
+   ],
+   "artist": "Peter Frick",
+   "track": "weihnachten-1015.m4a",
+   "mood": "weihnachten",
+   "hook": "Raten Sie mal,\nwie groß es ist",
+   "seconds": 12.8,
+   "slot": "18:00",
+   "ig": "18118503263632321"
   }
  ],
  "learn": {
-  "posts": 7,
-  "updated": "2026-12-08",
+  "posts": 8,
+  "updated": "2026-12-09",
   "template": {
-   "geschenk": 0.937,
-   "kuenstler3": 0.903,
-   "detail": 1.102,
-   "groesse": 1.024
+   "kuenstler3": 0.905,
+   "geschenk": 0.983,
+   "detail": 1.141,
+   "groesse": 1.043
   },
   "track": {
-   "weihnachten-504.m4a": 0.937,
-   "elegant-826.m4a": 0.933,
-   "elegant-473.m4a": 1.028,
-   "modern-832.m4a": 1.099,
-   "ruhig-955.m4a": 0.921,
-   "elegant-745.m4a": 1.0,
-   "elegant-471.m4a": 1.024
+   "elegant-639.m4a": 0.912,
+   "weihnachten-504.m4a": 0.983,
+   "elegant-826.m4a": 0.974,
+   "elegant-473.m4a": 1.054,
+   "modern-832.m4a": 1.122,
+   "ruhig-955.m4a": 0.932,
+   "elegant-745.m4a": 1.017,
+   "elegant-471.m4a": 1.043
   },
   "mood": {
-   "weihnachten": 0.937,
-   "elegant": 0.974,
-   "modern": 1.099,
-   "ruhig": 0.921
+   "elegant": 0.975,
+   "weihnachten": 0.983,
+   "modern": 1.122,
+   "ruhig": 0.932
   },
   "hook": {
-   "Geschenkidee:\nein echtes Original": 0.937,
-   "Kunst von\n{artist}": 0.903,
-   "Erst das Detail.\nDann das ganze Bild.": 1.028,
-   "Jeder Strich\nvon Hand": 1.099
+   "3 Werke von\n{artist}": 0.912,
+   "Geschenkidee:\nein echtes Original": 0.983,
+   "Kunst von\n{artist}": 0.949,
+   "Erst das Detail.\nDann das ganze Bild.": 1.054,
+   "Jeder Strich\nvon Hand": 1.122
   },
   "slot": {
-   "19:30": 0.95,
-   "19:00": 0.933,
-   "18:30": 1.028,
-   "18:00": 1.099,
-   "20:00": 0.956
+   "19:30": 0.941,
+   "19:00": 0.974,
+   "18:30": 1.054,
+   "18:00": 1.122,
+   "20:00": 0.98
   },
   "slot_group": {
-   "sa-so 19:30": 0.937,
-   "sa-so 19:00": 0.933,
-   "fr 18:30": 1.028,
-   "mo-do 18:00": 1.099,
-   "mo-do 20:00": 0.956,
-   "mo-do 19:30": 1.0
+   "mo-do 19:30": 0.943,
+   "sa-so 19:30": 0.983,
+   "sa-so 19:00": 0.974,
+   "fr 18:30": 1.054,
+   "mo-do 18:00": 1.122,
+   "mo-do 20:00": 0.98
   }
  },
  "track_scores": {
-  "weihnachten-504.m4a": 0.937,
-  "elegant-826.m4a": 0.933,
-  "elegant-473.m4a": 1.028,
-  "modern-832.m4a": 1.099,
-  "ruhig-955.m4a": 0.921,
-  "elegant-745.m4a": 1.0,
-  "elegant-471.m4a": 1.024
+  "elegant-639.m4a": 0.912,
+  "weihnachten-504.m4a": 0.983,
+  "elegant-826.m4a": 0.974,
+  "elegant-473.m4a": 1.054,
+  "modern-832.m4a": 1.122,
+  "ruhig-955.m4a": 0.932,
+  "elegant-745.m4a": 1.017,
+  "elegant-471.m4a": 1.043
  }
 }
