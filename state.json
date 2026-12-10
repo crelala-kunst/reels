@@ -152,64 +152,80 @@
    "seconds": 12.8,
    "slot": "18:00",
    "ig": "18118503263632321"
+  },
+  {
+   "date": "2026-12-10",
+   "template": "detail",
+   "ids": [
+    "crelala-19688"
+   ],
+   "artist": "Inge Lüthje",
+   "track": "elegant-502.m4a",
+   "mood": "elegant",
+   "hook": "Jeder Strich\nvon Hand",
+   "seconds": 14.0,
+   "slot": "18:30",
+   "ig": "18071324390716599"
   }
  ],
  "learn": {
-  "posts": 8,
-  "updated": "2026-12-09",
+  "posts": 9,
+  "updated": "2026-12-10",
   "template": {
-   "kuenstler3": 0.905,
-   "geschenk": 0.983,
-   "detail": 1.141,
-   "groesse": 1.043
+   "detail": 1.098,
+   "kuenstler3": 0.934,
+   "geschenk": 1.0,
+   "groesse": 1.052
   },
   "track": {
-   "elegant-639.m4a": 0.912,
-   "weihnachten-504.m4a": 0.983,
-   "elegant-826.m4a": 0.974,
-   "elegant-473.m4a": 1.054,
-   "modern-832.m4a": 1.122,
-   "ruhig-955.m4a": 0.932,
-   "elegant-745.m4a": 1.017,
-   "elegant-471.m4a": 1.043
+   "elegant-40.m4a": 0.947,
+   "elegant-639.m4a": 0.937,
+   "weihnachten-504.m4a": 1.0,
+   "elegant-826.m4a": 0.983,
+   "elegant-473.m4a": 1.064,
+   "modern-832.m4a": 1.135,
+   "ruhig-955.m4a": 0.939,
+   "elegant-745.m4a": 1.025,
+   "elegant-471.m4a": 1.052
   },
   "mood": {
-   "elegant": 0.975,
-   "weihnachten": 0.983,
-   "modern": 1.122,
-   "ruhig": 0.932
+   "elegant": 0.978,
+   "weihnachten": 1.0,
+   "modern": 1.135,
+   "ruhig": 0.939
   },
   "hook": {
-   "3 Werke von\n{artist}": 0.912,
-   "Geschenkidee:\nein echtes Original": 0.983,
-   "Kunst von\n{artist}": 0.949,
-   "Erst das Detail.\nDann das ganze Bild.": 1.054,
-   "Jeder Strich\nvon Hand": 1.122
+   "Erst das Detail.\nDann das ganze Bild.": 1.009,
+   "3 Werke von\n{artist}": 0.937,
+   "Geschenkidee:\nein echtes Original": 1.0,
+   "Kunst von\n{artist}": 0.965,
+   "Jeder Strich\nvon Hand": 1.135
   },
   "slot": {
-   "19:30": 0.941,
-   "19:00": 0.974,
-   "18:30": 1.054,
-   "18:00": 1.122,
-   "20:00": 0.98
+   "20:00": 0.958,
+   "19:30": 0.975,
+   "19:00": 0.983,
+   "18:30": 1.064,
+   "18:00": 1.135
   },
   "slot_group": {
-   "mo-do 19:30": 0.943,
-   "sa-so 19:30": 0.983,
-   "sa-so 19:00": 0.974,
-   "fr 18:30": 1.054,
-   "mo-do 18:00": 1.122,
-   "mo-do 20:00": 0.98
+   "mo-do 20:00": 0.958,
+   "mo-do 19:30": 0.97,
+   "sa-so 19:30": 1.0,
+   "sa-so 19:00": 0.983,
+   "fr 18:30": 1.064,
+   "mo-do 18:00": 1.135
   }
  },
  "track_scores": {
-  "elegant-639.m4a": 0.912,
-  "weihnachten-504.m4a": 0.983,
-  "elegant-826.m4a": 0.974,
-  "elegant-473.m4a": 1.054,
-  "modern-832.m4a": 1.122,
-  "ruhig-955.m4a": 0.932,
-  "elegant-745.m4a": 1.017,
-  "elegant-471.m4a": 1.043
+  "elegant-40.m4a": 0.947,
+  "elegant-639.m4a": 0.937,
+  "weihnachten-504.m4a": 1.0,
+  "elegant-826.m4a": 0.983,
+  "elegant-473.m4a": 1.064,
+  "modern-832.m4a": 1.135,
+  "ruhig-955.m4a": 0.939,
+  "elegant-745.m4a": 1.025,
+  "elegant-471.m4a": 1.052
  }
 }
