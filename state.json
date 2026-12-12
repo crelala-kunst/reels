@@ -180,69 +180,88 @@
    "seconds": 12.9,
    "slot": "19:00",
    "ig": "18021668681973285"
+  },
+  {
+   "date": "2026-12-12",
+   "template": "kuenstler3",
+   "ids": [
+    "crelala-1833",
+    "crelala-1593",
+    "crelala-1219"
+   ],
+   "artist": "Nadia Kimova",
+   "track": "modern-288.m4a",
+   "mood": "modern",
+   "hook": "Kunst von\n{artist}",
+   "seconds": 11.93,
+   "slot": "19:30",
+   "ig": "18326420044304273"
   }
  ],
  "learn": {
-  "posts": 10,
-  "updated": "2026-12-11",
+  "posts": 11,
+  "updated": "2026-12-12",
   "template": {
-   "groesse": 1.034,
-   "detail": 1.065,
-   "kuenstler3": 0.91,
-   "geschenk": 0.992
+   "detail": 1.058,
+   "groesse": 1.029,
+   "kuenstler3": 0.907,
+   "geschenk": 0.986
   },
   "track": {
-   "weihnachten-1015.m4a": 1.012,
-   "elegant-40.m4a": 0.941,
-   "elegant-639.m4a": 0.928,
-   "weihnachten-504.m4a": 0.992,
-   "elegant-826.m4a": 0.981,
-   "elegant-473.m4a": 1.044,
-   "modern-832.m4a": 1.112,
-   "ruhig-955.m4a": 0.926,
-   "elegant-745.m4a": 1.008,
-   "elegant-471.m4a": 1.03
+   "elegant-502.m4a": 1.027,
+   "weihnachten-1015.m4a": 1.013,
+   "elegant-40.m4a": 0.936,
+   "elegant-639.m4a": 0.932,
+   "weihnachten-504.m4a": 0.986,
+   "elegant-826.m4a": 0.983,
+   "elegant-473.m4a": 1.035,
+   "modern-832.m4a": 1.103,
+   "ruhig-955.m4a": 0.922,
+   "elegant-745.m4a": 1.0,
+   "elegant-471.m4a": 1.023
   },
   "mood": {
-   "weihnachten": 1.003,
-   "elegant": 0.951,
-   "modern": 1.112,
-   "ruhig": 0.926
+   "elegant": 0.961,
+   "weihnachten": 0.999,
+   "modern": 1.103,
+   "ruhig": 0.922
   },
   "hook": {
-   "Raten Sie mal,\nwie groß es ist": 1.012,
-   "Erst das Detail.\nDann das ganze Bild.": 0.988,
-   "3 Werke von\n{artist}": 0.928,
-   "Geschenkidee:\nein echtes Original": 0.992,
-   "Kunst von\n{artist}": 0.943,
-   "Jeder Strich\nvon Hand": 1.112
+   "Jeder Strich\nvon Hand": 1.104,
+   "Raten Sie mal,\nwie groß es ist": 1.013,
+   "Erst das Detail.\nDann das ganze Bild.": 0.977,
+   "3 Werke von\n{artist}": 0.932,
+   "Geschenkidee:\nein echtes Original": 0.986,
+   "Kunst von\n{artist}": 0.936
   },
   "slot": {
-   "18:00": 1.099,
-   "20:00": 0.932,
-   "19:30": 0.952,
-   "19:00": 0.981,
-   "18:30": 1.044
+   "18:30": 1.05,
+   "18:00": 1.093,
+   "20:00": 0.921,
+   "19:30": 0.945,
+   "19:00": 0.983
   },
   "slot_group": {
-   "mo-do 18:00": 1.099,
-   "mo-do 20:00": 0.932,
-   "mo-do 19:30": 0.949,
-   "sa-so 19:30": 0.992,
-   "sa-so 19:00": 0.981,
-   "fr 18:30": 1.044
+   "mo-do 18:30": 1.027,
+   "mo-do 18:00": 1.093,
+   "mo-do 20:00": 0.921,
+   "mo-do 19:30": 0.946,
+   "sa-so 19:30": 0.986,
+   "sa-so 19:00": 0.983,
+   "fr 18:30": 1.035
   }
  },
  "track_scores": {
-  "weihnachten-1015.m4a": 1.012,
-  "elegant-40.m4a": 0.941,
-  "elegant-639.m4a": 0.928,
-  "weihnachten-504.m4a": 0.992,
-  "elegant-826.m4a": 0.981,
-  "elegant-473.m4a": 1.044,
-  "modern-832.m4a": 1.112,
-  "ruhig-955.m4a": 0.926,
-  "elegant-745.m4a": 1.008,
-  "elegant-471.m4a": 1.03
+  "elegant-502.m4a": 1.027,
+  "weihnachten-1015.m4a": 1.013,
+  "elegant-40.m4a": 0.936,
+  "elegant-639.m4a": 0.932,
+  "weihnachten-504.m4a": 0.986,
+  "elegant-826.m4a": 0.983,
+  "elegant-473.m4a": 1.035,
+  "modern-832.m4a": 1.103,
+  "ruhig-955.m4a": 0.922,
+  "elegant-745.m4a": 1.0,
+  "elegant-471.m4a": 1.023
  }
 }
