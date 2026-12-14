@@ -212,76 +212,92 @@
    "seconds": 13.33,
    "slot": "20:00",
    "ig": "18353567872250092"
+  },
+  {
+   "date": "2026-12-14",
+   "template": "detail",
+   "ids": [
+    "crelala-1891"
+   ],
+   "artist": "Gerhard Kartmann",
+   "track": "elegant-1112.m4a",
+   "mood": "elegant",
+   "hook": "Schauen Sie mal\nganz genau hin …",
+   "seconds": 12.33,
+   "slot": "20:00",
+   "ig": "18136381738686289"
   }
  ],
  "learn": {
-  "posts": 12,
-  "updated": "2026-12-13",
+  "posts": 13,
+  "updated": "2026-12-14",
   "template": {
-   "detail": 1.065,
-   "groesse": 1.054,
-   "kuenstler3": 0.921,
-   "geschenk": 0.99
+   "kuenstler3": 0.945,
+   "detail": 1.053,
+   "groesse": 1.053,
+   "geschenk": 0.982
   },
   "track": {
-   "elegant-427.m4a": 0.964,
-   "elegant-502.m4a": 1.072,
-   "weihnachten-1015.m4a": 1.039,
-   "elegant-40.m4a": 0.942,
-   "elegant-639.m4a": 0.936,
-   "weihnachten-504.m4a": 0.99,
-   "elegant-826.m4a": 0.991,
-   "elegant-473.m4a": 1.041,
-   "modern-832.m4a": 1.11,
-   "ruhig-955.m4a": 0.926,
-   "elegant-745.m4a": 1.009,
-   "elegant-471.m4a": 1.029
+   "modern-288.m4a": 1.054,
+   "elegant-427.m4a": 0.972,
+   "elegant-502.m4a": 1.068,
+   "weihnachten-1015.m4a": 1.041,
+   "elegant-40.m4a": 0.936,
+   "elegant-639.m4a": 0.932,
+   "weihnachten-504.m4a": 0.982,
+   "elegant-826.m4a": 0.985,
+   "elegant-473.m4a": 1.032,
+   "modern-832.m4a": 1.098,
+   "ruhig-955.m4a": 0.92,
+   "elegant-745.m4a": 1.0,
+   "elegant-471.m4a": 1.025
   },
   "mood": {
-   "elegant": 0.982,
-   "weihnachten": 1.023,
-   "modern": 1.11,
-   "ruhig": 0.926
+   "modern": 1.121,
+   "elegant": 0.97,
+   "weihnachten": 1.018,
+   "ruhig": 0.92
   },
   "hook": {
-   "Schauen Sie mal\nganz genau hin …": 0.964,
-   "Jeder Strich\nvon Hand": 1.146,
-   "Raten Sie mal,\nwie groß es ist": 1.039,
-   "Erst das Detail.\nDann das ganze Bild.": 0.986,
-   "3 Werke von\n{artist}": 0.936,
-   "Geschenkidee:\nein echtes Original": 0.99,
-   "Kunst von\n{artist}": 0.951
+   "Kunst von\n{artist}": 0.976,
+   "Schauen Sie mal\nganz genau hin …": 0.972,
+   "Jeder Strich\nvon Hand": 1.133,
+   "Raten Sie mal,\nwie groß es ist": 1.041,
+   "Erst das Detail.\nDann das ganze Bild.": 0.974,
+   "3 Werke von\n{artist}": 0.932,
+   "Geschenkidee:\nein echtes Original": 0.982
   },
   "slot": {
-   "19:00": 0.964,
-   "18:30": 1.091,
-   "18:00": 1.119,
-   "20:00": 0.931,
-   "19:30": 0.957
+   "19:30": 0.981,
+   "19:00": 0.966,
+   "18:30": 1.08,
+   "18:00": 1.111,
+   "20:00": 0.92
   },
   "slot_group": {
-   "fr 19:00": 0.964,
-   "mo-do 18:30": 1.072,
-   "mo-do 18:00": 1.119,
-   "mo-do 20:00": 0.931,
-   "mo-do 19:30": 0.956,
-   "sa-so 19:30": 0.99,
-   "sa-so 19:00": 0.991,
-   "fr 18:30": 1.041
+   "sa-so 19:30": 1.029,
+   "fr 19:00": 0.972,
+   "mo-do 18:30": 1.068,
+   "mo-do 18:00": 1.111,
+   "mo-do 20:00": 0.92,
+   "mo-do 19:30": 0.946,
+   "sa-so 19:00": 0.985,
+   "fr 18:30": 1.032
   }
  },
  "track_scores": {
-  "elegant-427.m4a": 0.964,
-  "elegant-502.m4a": 1.072,
-  "weihnachten-1015.m4a": 1.039,
-  "elegant-40.m4a": 0.942,
-  "elegant-639.m4a": 0.936,
-  "weihnachten-504.m4a": 0.99,
-  "elegant-826.m4a": 0.991,
-  "elegant-473.m4a": 1.041,
-  "modern-832.m4a": 1.11,
-  "ruhig-955.m4a": 0.926,
-  "elegant-745.m4a": 1.009,
-  "elegant-471.m4a": 1.029
+  "modern-288.m4a": 1.054,
+  "elegant-427.m4a": 0.972,
+  "elegant-502.m4a": 1.068,
+  "weihnachten-1015.m4a": 1.041,
+  "elegant-40.m4a": 0.936,
+  "elegant-639.m4a": 0.932,
+  "weihnachten-504.m4a": 0.982,
+  "elegant-826.m4a": 0.985,
+  "elegant-473.m4a": 1.032,
+  "modern-832.m4a": 1.098,
+  "ruhig-955.m4a": 0.92,
+  "elegant-745.m4a": 1.0,
+  "elegant-471.m4a": 1.025
  }
 }
