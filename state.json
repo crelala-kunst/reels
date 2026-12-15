@@ -226,78 +226,95 @@
    "seconds": 12.33,
    "slot": "20:00",
    "ig": "18136381738686289"
+  },
+  {
+   "date": "2026-12-15",
+   "template": "groesse",
+   "ids": [
+    "crelala-14981"
+   ],
+   "artist": "H.M. Heinemeyer",
+   "track": "weihnachten-911.m4a",
+   "mood": "weihnachten",
+   "hook": "Klein oder groß?\nSchätzen Sie mal!",
+   "seconds": 13.0,
+   "slot": "18:00",
+   "ig": "18403169185161072"
   }
  ],
  "learn": {
-  "posts": 13,
-  "updated": "2026-12-14",
+  "posts": 14,
+  "updated": "2026-12-15",
   "template": {
-   "kuenstler3": 0.945,
-   "detail": 1.053,
-   "groesse": 1.053,
-   "geschenk": 0.982
+   "kuenstler3": 0.937,
+   "detail": 1.087,
+   "groesse": 1.061,
+   "geschenk": 0.99
   },
   "track": {
-   "modern-288.m4a": 1.054,
-   "elegant-427.m4a": 0.972,
-   "elegant-502.m4a": 1.068,
-   "weihnachten-1015.m4a": 1.041,
-   "elegant-40.m4a": 0.936,
-   "elegant-639.m4a": 0.932,
-   "weihnachten-504.m4a": 0.982,
-   "elegant-826.m4a": 0.985,
-   "elegant-473.m4a": 1.032,
-   "modern-832.m4a": 1.098,
-   "ruhig-955.m4a": 0.92,
-   "elegant-745.m4a": 1.0,
-   "elegant-471.m4a": 1.025
+   "ruhig-759.m4a": 0.923,
+   "modern-288.m4a": 1.078,
+   "elegant-427.m4a": 0.98,
+   "elegant-502.m4a": 1.103,
+   "weihnachten-1015.m4a": 1.048,
+   "elegant-40.m4a": 0.948,
+   "elegant-639.m4a": 0.936,
+   "weihnachten-504.m4a": 0.99,
+   "elegant-826.m4a": 0.996,
+   "elegant-473.m4a": 1.036,
+   "modern-832.m4a": 1.106,
+   "ruhig-955.m4a": 0.922,
+   "elegant-745.m4a": 1.004,
+   "elegant-471.m4a": 1.028
   },
   "mood": {
-   "modern": 1.121,
-   "elegant": 0.97,
-   "weihnachten": 1.018,
-   "ruhig": 0.92
+   "ruhig": 0.876,
+   "modern": 1.147,
+   "elegant": 1.002,
+   "weihnachten": 1.031
   },
   "hook": {
-   "Kunst von\n{artist}": 0.976,
-   "Schauen Sie mal\nganz genau hin …": 0.972,
-   "Jeder Strich\nvon Hand": 1.133,
-   "Raten Sie mal,\nwie groß es ist": 1.041,
-   "Erst das Detail.\nDann das ganze Bild.": 0.974,
-   "3 Werke von\n{artist}": 0.932,
-   "Geschenkidee:\nein echtes Original": 0.982
+   "Kunst von\n{artist}": 0.961,
+   "Schauen Sie mal\nganz genau hin …": 0.98,
+   "Jeder Strich\nvon Hand": 1.167,
+   "Raten Sie mal,\nwie groß es ist": 1.048,
+   "Erst das Detail.\nDann das ganze Bild.": 0.988,
+   "3 Werke von\n{artist}": 0.936,
+   "Geschenkidee:\nein echtes Original": 0.99
   },
   "slot": {
-   "19:30": 0.981,
-   "19:00": 0.966,
-   "18:30": 1.08,
-   "18:00": 1.111,
-   "20:00": 0.92
+   "20:00": 0.897,
+   "19:30": 1.005,
+   "19:00": 0.981,
+   "18:30": 1.112,
+   "18:00": 1.123
   },
   "slot_group": {
-   "sa-so 19:30": 1.029,
-   "fr 19:00": 0.972,
-   "mo-do 18:30": 1.068,
-   "mo-do 18:00": 1.111,
-   "mo-do 20:00": 0.92,
-   "mo-do 19:30": 0.946,
-   "sa-so 19:00": 0.985,
-   "fr 18:30": 1.032
+   "sa-so 20:00": 0.923,
+   "sa-so 19:30": 1.055,
+   "fr 19:00": 0.98,
+   "mo-do 18:30": 1.103,
+   "mo-do 18:00": 1.123,
+   "mo-do 20:00": 0.932,
+   "mo-do 19:30": 0.952,
+   "sa-so 19:00": 0.996,
+   "fr 18:30": 1.036
   }
  },
  "track_scores": {
-  "modern-288.m4a": 1.054,
-  "elegant-427.m4a": 0.972,
-  "elegant-502.m4a": 1.068,
-  "weihnachten-1015.m4a": 1.041,
-  "elegant-40.m4a": 0.936,
-  "elegant-639.m4a": 0.932,
-  "weihnachten-504.m4a": 0.982,
-  "elegant-826.m4a": 0.985,
-  "elegant-473.m4a": 1.032,
-  "modern-832.m4a": 1.098,
-  "ruhig-955.m4a": 0.92,
-  "elegant-745.m4a": 1.0,
-  "elegant-471.m4a": 1.025
+  "ruhig-759.m4a": 0.923,
+  "modern-288.m4a": 1.078,
+  "elegant-427.m4a": 0.98,
+  "elegant-502.m4a": 1.103,
+  "weihnachten-1015.m4a": 1.048,
+  "elegant-40.m4a": 0.948,
+  "elegant-639.m4a": 0.936,
+  "weihnachten-504.m4a": 0.99,
+  "elegant-826.m4a": 0.996,
+  "elegant-473.m4a": 1.036,
+  "modern-832.m4a": 1.106,
+  "ruhig-955.m4a": 0.922,
+  "elegant-745.m4a": 1.004,
+  "elegant-471.m4a": 1.028
  }
 }
