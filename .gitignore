@@ -6,3 +6,4 @@ __pycache__/
 # Musik nur verschlüsselt (music-enc/), Lizenz: keine Weitergabe der Dateien
 music/*.m4a
 hoerliste.html
+hinweise.txt

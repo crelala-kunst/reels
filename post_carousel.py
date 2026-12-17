@@ -9,7 +9,8 @@ raw.githubusercontent.com; they are photos of works that are public on crelala.d
 """
 import base64, json, os, sys, time, urllib.error, urllib.request
 
-from post_meta import API, MetaError, call, discover, ig_container, page_token, warn
+import common as C
+from post_meta import API, MetaError, call, discover, ig_container, page_token, pick_collabs, publish, show_collabs, warn
 
 BRANCH = 'karussell-medien'
 
@@ -61,7 +62,7 @@ def wait_ready(token, cid):
     raise MetaError('Instagram: Verarbeitung dauert zu lange')
 
 
-def instagram(token, ig, out_dir, files, urls, caption):
+def build(token, ig, out_dir, files, urls, caption, collabs):
     children = []
     for fn in files:
         if fn.endswith('.mp4'):
@@ -69,12 +70,15 @@ def instagram(token, ig, out_dir, files, urls, caption):
         else:
             c = call('POST', f'{API}/{ig}/media', dict(image_url=urls[fn], is_carousel_item='true', access_token=token))
             children.append(wait_ready(token, c['id']))
+    extra = dict(collaborators=json.dumps(list(collabs))) if collabs else {}
     parent = call('POST', f'{API}/{ig}/media', dict(media_type='CAROUSEL', children=','.join(children), caption=caption,
-                                                     access_token=token))
-    wait_ready(token, parent['id'])
-    pub = call('POST', f'{API}/{ig}/media_publish', dict(creation_id=parent['id'], access_token=token))
-    link = call('GET', f"{API}/{pub['id']}", dict(fields='permalink', access_token=token)).get('permalink', '')
-    return pub['id'], link
+                                                     access_token=token, **extra))
+    return wait_ready(token, parent['id'])
+
+
+def instagram(token, ig, out_dir, files, urls, caption, collabs=()):
+    tries = ([('mit Collab', list(collabs))] if collabs else []) + [('ohne Collab', [])]
+    return publish(token, ig, caption, [(label, lambda c=c: build(token, ig, out_dir, files, urls, caption, c)) for label, c in tries])
 
 
 def facebook(ptoken, page, files, urls, message):
@@ -109,10 +113,13 @@ def main(out_dir):
     urls = host_photos(out_dir, meta['files'])
     meta['posted'] = {}
     if not last.get('ig'):                                  # a retry never posts Instagram twice
+        collabs = pick_collabs(token, ig, [w['artist'] for w in meta['works']])
+        print('Collab:', ', '.join('@' + c for c in collabs) or '–')
         ig_id, link = instagram(token, ig, out_dir, meta['files'], urls,
-                                open(f'{out_dir}/caption_instagram.txt', encoding='utf-8').read())
+                                open(f'{out_dir}/caption_instagram.txt', encoding='utf-8').read(), collabs)
         print('Instagram Karussell:', ig_id, link)
         remember(meta, 'ig', ig_id)
+        show_collabs(token, ig_id, collabs)
         meta['posted'].update(instagram=ig_id, instagram_link=link)
     if not last.get('fb'):
         try:
@@ -124,6 +131,7 @@ def main(out_dir):
         except MetaError as e:                              # Instagram is the must, Facebook the extra
             warn(f'Facebook nicht gepostet: {str(e)[:300]}')
     json.dump(meta, open(f'{out_dir}/meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    C.report_notes()
 
 
 if __name__ == '__main__':

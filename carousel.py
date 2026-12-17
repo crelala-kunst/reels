@@ -13,6 +13,7 @@ Rules (agreed with the user 02.12.2026):
 """
 import argparse, datetime as dt, json, os, random, re, sys
 
+import common as C
 import reels as R
 
 CW, CH = 1080, 1350
@@ -20,6 +21,14 @@ STATE = 'carousel_state.json'
 THEMES = ('kuenstler', 'thema', 'preis')
 MAX_PER_WEEK = 4
 N_WORKS = 5
+
+HEADS = {                           # each at most once per 30 days, like the opening lines of the reels
+    'kuenstler': ['Kunst von\n{artist}', 'Fünf Werke von\n{artist}', 'Im Überblick:\n{artist}', 'Neu entdecken:\n{artist}',
+                  'Ausgewählte Werke:\n{artist}', 'Werke von\n{artist}', 'Im Mittelpunkt:\n{artist}', 'Einblick:\n{artist}', 'Zu entdecken:\n{artist}', 'Auf einen Blick:\n{artist}'],
+    'preis': ['Originale\nbis {limit} €', 'Echte Kunst\nbis {limit} €', 'Kunst für\nden Einstieg', 'Ihr erstes\nOriginal',
+              'Kleine Preise,\nechte Originale', 'Fünf Originale\nbis {limit} €', 'Kunst muss nicht\nteuer sein', 'Originale für\njedes Zuhause', 'Echte Originale,\nfaire Preise'],
+    'geschenk': ['Geschenkideen\nbis {limit} €', 'Kunst\nunterm Baum', 'Schenken Sie\nein Original', 'Geschenke mit\nCharakter'],
+}
 
 # themes across artists: (regex on type/material/name, headline for slide 1, caption search words, hashtag)
 GROUPS = [
@@ -107,8 +116,14 @@ def big_enough(w):
     return min(iw, ih) >= 800
 
 
-def choose(works, theme, day, rnd):
+def choose(works, theme, day, rnd, strict=True):
     reels_state = json.load(open('state.json', encoding='utf-8')) if os.path.exists('state.json') else {'history': []}
+    waiting, _ = C.not_yet_welcomed(reels_state)
+    works = [w for w in works if w['artist'] not in waiting]        # new artists first get their welcome reel
+    heads = C.fresh(HEADS.get(theme, []), day, strict)
+    if theme in HEADS and not heads:
+        return None
+    raw = rnd.choice(heads) if heads else ''
     st = load_state()
     used = {i for h in reels_state['history'] for i in h['ids']}
     cut = (day - dt.timedelta(days=120)).isoformat()
@@ -127,21 +142,23 @@ def choose(works, theme, day, rnd):
             rnd.shuffle(c)
             good = [w for w in c[:10] if big_enough(w)]
             if len(good) >= N_WORKS:
-                return good[:N_WORKS], dict(head=f'Kunst von\n{a}', search=f'Werke von {a} · Kunst online kaufen bei CRELALA', artist=a)
+                return good[:N_WORKS], dict(raw=raw, head=raw.format(artist=a), search=f'Werke von {a} · Kunst online kaufen bei CRELALA', artist=a)
         return None
     if theme in ('preis', 'geschenk'):
         limit = 400 if theme == 'geschenk' else 300
         c = [w for w in ok if float(w['price'].split()[0]) <= limit and not R.is_print(w)]
-        head = (f'Geschenkideen\nbis {limit} €' if theme == 'geschenk' else f'Originale\nbis {limit} €')
+        head = raw.format(limit=limit)
         search = (f'Kunst verschenken: Originale bis {limit} €' if theme == 'geschenk' else f'Originale Kunst bis {limit} € kaufen')
     else:
-        groups = GROUPS[:]
+        ok_heads = C.fresh([g[1] for g in GROUPS], day, strict)
+        groups = [g for g in GROUPS if g[1] in ok_heads]
         rnd.shuffle(groups)
         c, head, search = [], '', ''
         for rx, h, s in groups:
             c = [w for w in ok if re.search(rx, (w['type'] + ' ' + w['material'] + ' ' + w['name']).lower())]
             if len({w['artist'] for w in c}) >= 3 and len(c) >= N_WORKS + 3:
-                head, search = h, f'{s} · Originale bei CRELALA'
+                raw = head = h
+                search = f'{s} · Originale bei CRELALA'
                 break
         else:
             return None
@@ -154,7 +171,7 @@ def choose(works, theme, day, rnd):
         if len(pick) == N_WORKS:
             if theme == 'thema' and any(R.is_print(x) for x in pick):    # prints/photos are no 'Originale'
                 search = search.replace('Originale bei CRELALA', 'Kunst online kaufen bei CRELALA')
-            return pick, dict(head=head, search=search, artist='')
+            return pick, dict(raw=raw, head=head, search=search, artist='')
     return None
 
 
@@ -257,8 +274,9 @@ def run(date, theme=None):
     if day.month == 12 and day.day <= 22:
         order.insert(1, 'geschenk')
     order = ([theme] if theme else []) + order
-    for th in order:
-        got = choose(R.load_feed(), th, day, rnd)
+    works = R.load_feed()
+    for th, strict in [(t, s) for s in (True, False) for t in order]:
+        got = choose(works, th, day, rnd, strict)
         if got:
             ws, info = got
             theme = th
@@ -287,7 +305,7 @@ def run(date, theme=None):
                 track_title=f"{track['title']} – {track['artist']} (Mixkit)", files=files,
                 works=[{k: w[k] for k in ('id', 'name', 'artist', 'price', 'link')} for w in ws])
     json.dump(meta, open(f'{out_dir}/meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    st['history'].append(dict(date=date, theme=theme, ids=[w['id'] for w in ws], artist=info['artist'] or None, track=track['file']))
+    st['history'].append(dict(date=date, theme=theme, ids=[w['id'] for w in ws], artist=info['artist'] or None, head=info['raw'], track=track['file']))
     json.dump(st, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:

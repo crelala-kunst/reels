@@ -8,6 +8,8 @@ Every day:  feed -> pick work(s) by rules -> analyse images -> music + beat grid
 import argparse, datetime as dt, json, math, os, random, re, subprocess, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
+import common as C
+
 FEED = 'https://crelala.de/?crelala_feed=google'
 W, H, FPS, K = 1080, 1920, 30, 2
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -56,6 +58,10 @@ def euro(p):
 
 
 # ---------------------------------------------------------------- feed
+def type_name(t):
+    return t.split('>')[0].strip() or 'Kunst'
+
+
 def load_feed():
     with urllib.request.urlopen(urllib.request.Request(FEED, headers=UA), timeout=120) as r:
         x = r.read().decode('utf-8')
@@ -69,6 +75,9 @@ def load_feed():
         title, brand = g('title'), g('g:brand')
         name = title.split(f' von {brand}')[0] if f' von {brand}' in title else title.split(' – ')[0]
         material = title.split(' – ', 1)[1].split(',')[0].strip() if ' – ' in title else ''
+        if re.search(r'\d\s*cm', material):               # feed title without a technique: take it from the description
+            m = re.search(r'(?:Acryl|Öl|Aquarell|Mischtechnik|Mixed Media|Tusche)[^.,;]{0,25} auf [A-ZÄÖÜ]\w+', g('description'))
+            material = m.group(0) if m else type_name(g('g:product_type'))
         nums = re.findall(r'(\d+(?:[.,]\d+)?)\s*cm', g('g:size'))
         size = f'{nums[0]} × {nums[1]} cm' if len(nums) >= 2 else g('g:size')
         works.append(dict(id=g('g:id'), name=name, artist=brand, material=material, size=size, price=g('g:price'),
@@ -290,11 +299,36 @@ def render(segs, mood, track, out_dir, rnd):
 
 # ---------------------------------------------------------------- templates
 HOOKS = {
-    'detail': ['Schauen Sie mal\nganz genau hin …', 'Erst das Detail.\nDann das ganze Bild.', 'Jeder Strich\nvon Hand'],
-    'groesse': ['Raten Sie mal,\nwie groß es ist', 'Wie groß ist es\nwirklich?', 'Klein oder groß?\nSchätzen Sie mal!'],
-    'kuenstler3': ['3 Werke von\n{artist}', 'Kunst von\n{artist}'],
-    'geschenk': ['Geschenkidee:\nein echtes Original', 'Original-Kunst\nunter {limit} €'],
+    # every line is used at most once per 30 days (common.fresh), so each list must cover a whole month
+    'detail': ['Schauen Sie mal\nganz genau hin …', 'Erst das Detail.\nDann das ganze Bild.', 'Jeder Strich\nvon Hand',
+               'Ganz nah dran', 'Kleines Detail,\ngroße Wirkung', 'Das sieht man erst\naus der Nähe',
+               'Hier lohnt sich\nein zweiter Blick', 'Was entdecken Sie\nzuerst?', 'Kunst steckt\nim Detail',
+               'Pinselstrich\nfür Pinselstrich', 'Vom Detail\nzum ganzen Werk', 'Nehmen Sie sich\nkurz Zeit dafür',
+               'Ahnen Sie schon,\nwas es wird?', 'Kommen Sie ruhig\nnäher', 'Das Schönste steckt\nim Kleinen',
+               'Ein Blick,\nder sich lohnt'],
+    'groesse': ['Raten Sie mal,\nwie groß es ist', 'Wie groß ist es\nwirklich?', 'Klein oder groß?\nSchätzen Sie mal!',
+                'Passt es über\nIhr Sofa?', 'So wirkt es\nim Raum', 'Erst ganz nah,\ndann im Raum',
+                'Wie viele Zentimeter\nschätzen Sie?', 'Stellen Sie es sich\nbei Ihnen vor', 'In welchen Raum\npasst es?',
+                'Größer, als Sie\ndenken?', 'Ein Werk\nverändert den Raum', 'Wo hätten Sie\nPlatz dafür?',
+                'Vom Detail\nins Zimmer', 'Wie groß würden Sie\nes schätzen?', 'So sieht es\nzu Hause aus'],
+    'kuenstler3': ['3 Werke von\n{artist}', 'Kunst von\n{artist}', 'Kennen Sie schon\n{artist}?', 'Heute im Blick:\n{artist}',
+                   'Dreimal\n{artist}', 'Im Fokus:\n{artist}', 'Entdecken Sie\n{artist}', 'Unsere Auswahl:\n{artist}',
+                   'Bei uns zu sehen:\n{artist}', 'Die Kunst von\n{artist}'],
+    'geschenk': ['Geschenkidee:\nein echtes Original', 'Original-Kunst\nunter {limit} €', 'Noch kein\nGeschenk?',
+                 'Kunst verschenken\nbis {limit} €', 'Ein Geschenk,\ndas bleibt', 'Einmaliges\nverschenken'],
+    'willkommen': ['Wir begrüßen\n{artist}', 'Herzlich willkommen,\n{artist}', 'Neu bei uns:\n{artist}'],
 }
+PAINTING_ONLY = re.compile(r'Strich|Pinsel|von Hand|ganze Bild|Sofa')      # not for prints, photos, sculptures
+
+
+def hook_pool(tpl, w):
+    """Opening lines that are true for this work."""
+    if is_print(w) or re.search(r'skulptur|bronze|plastik|objekt|stein|holz', (w['type'] + ' ' + w['material']).lower()):
+        return [h for h in HOOKS[tpl] if not PAINTING_ONLY.search(h)]
+    return HOOKS[tpl]
+
+
+ONE_ARTIST = ('kuenstler3', 'willkommen')
 IG_HANDLE = '@crelala_kunst'
 FOLLOW_IG = f'➕ Folgen Sie {IG_HANDLE} – jeden Tag neue Kunst'
 FOLLOW_FB = '➕ Folgen Sie Crelala Kunst – jeden Tag neue Kunst'
@@ -352,10 +386,10 @@ def multi_work(tpl, ws, mood, rnd, hook, question):
         dict(text=question, font=LATO_B, size=50, y=1590, beat=1, box=True)])]
     for i, w in enumerate(ws):
         segs.append(dict(img=img(w['main']), mode='fit', box=(900, 1000), yc=870, beats=0, z=(1.0, 1.06), sweep=.5, tr='slideleft',
-                         texts=[dict(text=str(i + 1), font=PF_B, size=150, y=165),
-                                dict(text=f"„{w['name']}“" + ('' if tpl == 'kuenstler3' else f"  ·  {w['artist']}"), font=PF_I, size=58, y=1395, beat=.5),
+                         texts=[dict(text=str(i + 1) if len(ws) > 1 else 'CRELALA KUNST', font=PF_B, size=150 if len(ws) > 1 else 60, y=165),
+                                dict(text=f"„{w['name']}“" + ('' if tpl in ONE_ARTIST else f"  ·  {w['artist']}"), font=PF_I, size=58, y=1395, beat=.5),
                                 dict(text=f"{w['size']}  ·  {euro(w['price'])}", font=LATO_B, size=46, y=1485, beat=1, box=True)]))
-    segs.append(dict(img=img(ws[1]['main']), mode='cover', blur=40, dark=.25, beats=0, z=(1.08, 1.0), texts=[
+    segs.append(dict(img=img(ws[-1 if len(ws) < 2 else 1]['main']), mode='cover', blur=40, dark=.25, beats=0, z=(1.08, 1.0), texts=[
         dict(text='CRELALA KUNST', font=LATO_B, size=38, y=205, color='white@0.85', pop=0),
         dict(text='Alle Werke\nim Shop', font=PF_BI, size=110, y=560),
         dict(text='crelala.de  ·  Link in Bio', font=LATO_B, size=44, y=860, beat=1, box=True, boxcolor=f'{RED}@0.95'),
@@ -450,6 +484,19 @@ def choose(works, tpl, state, day, rnd):
     return None
 
 
+def choose_welcome(works, artist, rnd):
+    """1-3 works of a new artist (one is enough)."""
+    c = [w for w in works if w['artist'] == artist]
+    rnd.shuffle(c)
+    good = []
+    for w in c[:MAX_TRIES]:
+        if not quality(w, False):
+            good.append(w)
+        if len(good) == 3:
+            break
+    return good or None
+
+
 def pick_mood(ws, tpl, day, rnd):
     if tpl == 'geschenk' or (day.month == 12 and day.day <= 24 and rnd.random() < 0.2):
         return 'weihnachten'
@@ -526,17 +573,18 @@ def sentences(text, limit=230, skip=''):
 
 def captions(tpl, ws, day):
     """Title first (no questions), then description/details, then shop link + follow."""
-    if len(ws) == 1:
+    if len(ws) == 1 and tpl != 'willkommen':
         w = ws[0]
         kind = '' if is_print(w) else ' · Original, Unikat'
         lines = [f"„{w['name']}“ von {w['artist']} · {search_words(w)}", '', sentences(w['desc'], skip=w['material']), '',
                  f"🖼 {w['material']} · {w['size']}{kind}", f"💶 {euro(w['price'])}"]
     else:
         word = 'Werke' if any(is_print(w) for w in ws) else 'Originale'
-        lines = [f"3 {word} von {ws[0]['artist']} · Kunst online kaufen bei CRELALA" if tpl == 'kuenstler3'
+        lines = [f"Wir begrüßen {ws[0]['artist']} bei CRELALA KUNST · Neue Kunst online kaufen" if tpl == 'willkommen'
+                 else f"3 {word} von {ws[0]['artist']} · Kunst online kaufen bei CRELALA" if tpl == 'kuenstler3'
                  else f"Geschenkidee: 3 {word} bis 400 € · Kunst {'zu Weihnachten ' if day.month == 12 else ''}verschenken", '']
         for i, w in enumerate(ws):
-            lines.append(f"{i + 1}️⃣ „{w['name']}“{'' if tpl == 'kuenstler3' else ' von ' + w['artist']} · {w['size']} · {euro(w['price'])}")
+            lines.append(f"{i + 1}️⃣ „{w['name']}“{'' if tpl in ONE_ARTIST else ' von ' + w['artist']} · {w['size']} · {euro(w['price'])}")
     tags = ' '.join(hashtags(ws, day))
     shop = '🛒 ' + ('Zum Werk' if len(ws) == 1 else 'Zu den Werken')
     ig = '\n'.join(lines + ['', f'{shop}: Link in Bio → crelala.de', FOLLOW_IG, '', tags])
@@ -598,25 +646,37 @@ def run(date, tpl=None):
     rnd = random.Random(date)
     state = json.load(open('state.json', encoding='utf-8')) if os.path.exists('state.json') else {'history': []}
     works = load_feed()
-    order = ([tpl] if tpl else []) + template_order(day, state, rnd) + ['groesse', 'detail', 'kuenstler3']
-    ws = None
-    for t in order:
-        ws = choose(works, t, state, day, rnd)
+    waiting, new = C.not_yet_welcomed(state)
+    ws = hooks = None
+    for a in C.welcome_due(new, state, day) if tpl in (None, 'willkommen') else []:
+        if not any(w['artist'] == a for w in works):
+            continue                                       # no work in the shop yet
+        ws = choose_welcome(works, a, rnd)
         if ws:
-            tpl = t
+            tpl, hooks = 'willkommen', C.fresh(HOOKS['willkommen'], day, strict=False)[:1]
+            state.setdefault('welcomed', {})[a] = date     # saved only if the post went out
             break
+        C.note(f'Begrüßung für {a} nicht möglich: kein Werk mit brauchbarem Bild. Normales Reel stattdessen.')
+    works = [w for w in works if w['artist'] not in waiting]   # new artists show up in normal posts only after their welcome
+    order = ([tpl] if tpl and tpl != 'willkommen' else []) + template_order(day, state, rnd) + ['groesse', 'detail', 'kuenstler3']
+    for strict in (True, False):                           # second round only if every line was used within 30 days
+        for t in order if not ws else []:
+            got = choose(works, t, state, day, rnd)
+            hooks = C.fresh(hook_pool(t, got[0]), day, strict) if got else None
+            if hooks:
+                ws, tpl = got, t
+                break
     if not ws:
         raise SystemExit('Kein Werk hat die Qualitätsprüfung bestanden: ' + '; '.join(f"{w['name']}: {r}" for w, r in REJECTED[:10]))
     mood = pick_mood(ws, tpl, day, rnd)
     slot, why = pick_slot(day, state)
     track = pick_track(mood, state, rnd)
-    hooks = [h for h in HOOKS[tpl] if not (is_print(ws[0]) and 'von Hand' in h)] or HOOKS[tpl]   # photos/prints aren't hand-painted
     raw_hook = rnd.choices(hooks, weights=[learned(state, 'hook', h) for h in hooks])[0]
     hook = raw_hook.format(artist=ws[0]['artist'], limit=400)
     if tpl in ('detail', 'groesse'):
         segs, sec = single_work(tpl, ws[0], mood, rnd, hook)
     else:
-        segs, sec = multi_work(tpl, ws, mood, rnd, hook, 'Originale aus\nunserer Galerie' if tpl == 'geschenk' else 'Jetzt bei\nCRELALA KUNST')
+        segs, sec = multi_work(tpl, ws, mood, rnd, hook, 'Originale aus\nunserer Galerie' if tpl == 'geschenk' else 'Neu bei\nCRELALA KUNST' if tpl == 'willkommen' else 'Jetzt bei\nCRELALA KUNST')
     B = 60 / track['bpm']
     step = 2 if B < 0.6 else 1                      # fast tracks: cut every 2 beats
     for s, x in zip(segs, sec):
@@ -656,6 +716,6 @@ if __name__ == '__main__':
     except Exception:                                  # Windows without tzdata
         today = dt.date.today()
     ap.add_argument('--date', default=today.isoformat())
-    ap.add_argument('--template', choices=['', 'groesse', 'detail', 'kuenstler3', 'geschenk'], default='')
+    ap.add_argument('--template', choices=['', 'groesse', 'detail', 'kuenstler3', 'geschenk', 'willkommen'], default='')
     a = ap.parse_args()
     run(a.date, a.template or None)

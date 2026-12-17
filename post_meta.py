@@ -7,7 +7,9 @@ Env: META_TOKEN (system-user token, never expires); optional IG_USER_ID, FB_PAGE
 Uses resumable upload (file bytes go straight to Meta, no public URL needed).
 The Reels are the must; Stories and the location tag are extras: if Meta refuses them, the run still succeeds.
 """
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime as dt, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+
+import common as C
 
 API = 'https://graph.facebook.com/v23.0'
 RUP = 'https://rupload.facebook.com'
@@ -50,18 +52,85 @@ def ig_container(token, ig, video, params):
     raise MetaError('Instagram: Verarbeitung dauert zu lange')
 
 
-def instagram(token, ig, video, caption, cover_ms, location=None):
-    params = dict(media_type='REELS', caption=caption, share_to_feed='true', thumb_offset=str(cover_ms))
+# ---------------------------------------------------------------- collab partners: an extra, must never stop a post
+def pick_collabs(token, ig, artists):
+    """Instagram names Meta accepts for these artists. Each name is tried on its own in an empty container that is never
+    published, so one wrong name doesn't cost the other artists their invitation."""
+    ok = []
     try:
-        cid = ig_container(token, ig, video, dict(params, location_id=location) if location else params)
-    except MetaError as e:
-        if not location:
-            raise
-        warn(f'Ort konnte nicht markiert werden, poste ohne Ort ({str(e)[:200]})')
-        cid = ig_container(token, ig, video, params)
-    pub = call('POST', f'{API}/{ig}/media_publish', dict(creation_id=cid, access_token=token))
-    link = call('GET', f"{API}/{pub['id']}", dict(fields='permalink', access_token=token)).get('permalink', '')
-    return pub['id'], link
+        for artist, names in C.collab_names(artists):
+            if len(ok) >= C.MAX_COLLABS:
+                break
+            errors = []
+            for name in names:
+                try:
+                    call('POST', f'{API}/{ig}/media', dict(media_type='REELS', upload_type='resumable',
+                                                          collaborators=json.dumps([name]), access_token=token))
+                    ok.append(name)
+                    break
+                except Exception as e:
+                    errors.append(f'@{name}: {str(e)[:300]}')
+            else:
+                C.note(f'Collab mit {artist} geht nicht, Post kommt ohne. {" | ".join(errors)}')
+    except Exception as e:
+        C.note(f'Collab-Prüfung fehlgeschlagen, Post kommt trotzdem: {str(e)[:300]}')
+    return ok
+
+
+def find_posted(token, ig, caption, since):
+    """Did a publish call that reported an error go through after all? -> media id or None."""
+    time.sleep(20)
+    for m in call('GET', f'{API}/{ig}/media', dict(fields='id,caption,timestamp', limit=5, access_token=token)).get('data', []):
+        t = dt.datetime.strptime(m['timestamp'], '%Y-%m-%dT%H:%M:%S%z').timestamp()
+        if t >= since - 60 and (m.get('caption') or '')[:60].strip() == caption[:60].strip():
+            return m['id']
+    return None
+
+
+def publish(token, ig, caption, attempts):
+    """attempts = [(label, function -> container id)], best first. Goes on to the next one after an error, but never posts twice."""
+    for i, (label, build) in enumerate(attempts):
+        since = None
+        try:
+            cid = build()
+            since = time.time()
+            mid = call('POST', f'{API}/{ig}/media_publish', dict(creation_id=cid, access_token=token))['id']
+        except Exception as e:
+            mid = find_posted(token, ig, caption, since) if since else None
+            if not mid:
+                if i == len(attempts) - 1:
+                    raise
+                C.note(f'Posten {label} hat nicht geklappt, nächster Versuch {attempts[i + 1][0]}. {str(e)[:300]}')
+                continue
+        try:
+            link = call('GET', f'{API}/{mid}', dict(fields='permalink', access_token=token)).get('permalink', '')
+        except Exception:
+            link = ''                                    # posted is posted: the link is only for the log
+        return mid, link
+
+
+def instagram(token, ig, video, caption, cover_ms, location=None, collabs=()):
+    base = dict(media_type='REELS', caption=caption, share_to_feed='true', thumb_offset=str(cover_ms))
+    col = dict(collaborators=json.dumps(list(collabs))) if collabs else {}
+    loc = dict(location_id=location) if location else {}
+    variants = [('mit Collab + Ort', {**col, **loc}), ('mit Collab ohne Ort', col), ('ohne Collab', loc), ('ohne Extras', {})]
+    attempts, seen = [], []
+    for label, extra in variants:
+        if extra not in seen:
+            seen.append(extra)
+            attempts.append((label, lambda p={**base, **extra}: ig_container(token, ig, video, p)))
+    return publish(token, ig, caption, attempts)
+
+
+def show_collabs(token, mid, collabs):
+    """Log whether the invitations are out (the artist still has to accept in the app)."""
+    if not collabs:
+        return
+    try:
+        data = call('GET', f'{API}/{mid}/collaborators', dict(access_token=token)).get('data', [])
+        print('Collab-Einladungen:', ', '.join(f"@{c.get('username')} ({c.get('invite_status')})" for c in data) or 'von Meta nicht gemeldet')
+    except Exception as e:
+        print(f'Collab-Status nicht abrufbar: {str(e)[:200]}')
 
 
 def instagram_story(token, ig, video):
@@ -138,10 +207,13 @@ def main(out_dir):
     cover_ms = int(meta.get('cover_at', 3.0) * 1000)
     location = find_location(token, page)
     print('Ort:', location or '–')
-    ig_id, ig_link = instagram(token, ig, video, open(f'{out_dir}/caption_instagram.txt', encoding='utf-8').read(), cover_ms, location)
+    collabs = pick_collabs(token, ig, [w['artist'] for w in meta['works']])
+    print('Collab:', ', '.join('@' + c for c in collabs) or '–')
+    ig_id, ig_link = instagram(token, ig, video, open(f'{out_dir}/caption_instagram.txt', encoding='utf-8').read(), cover_ms, location, collabs)
     print('Instagram Reel:', ig_id, ig_link)
     meta['posted'] = dict(instagram=ig_id, instagram_link=ig_link)
     remember(meta)                                       # at once: a later retry must never post Instagram twice
+    show_collabs(token, ig_id, collabs)
     ptoken = page_token(token, page)
     meta['posted']['facebook'] = facebook(ptoken, page, video, open(f'{out_dir}/caption_facebook.txt', encoding='utf-8').read())
     print('Facebook Reel:', meta['posted']['facebook'])
@@ -153,6 +225,7 @@ def main(out_dir):
         except MetaError as e:                           # extras must never break the daily post
             warn(f'{name} nicht gepostet: {str(e)[:300]}')
     json.dump(meta, open(f'{out_dir}/meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    C.report_notes()
 
 
 if __name__ == '__main__':

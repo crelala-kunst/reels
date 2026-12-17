@@ -26,6 +26,14 @@ Ausführliche Anleitung: Doc 139 im Website-Projekt.
    Gestartet wird vom Wecker auf cron-job.org (17:35, Reserve 18:35/19:35/20:35), der Lauf wartet bis zur Uhrzeit.
 6. Sonntags gibt es zusätzlich ein **Wochenpaket** (alle Videos der Woche) für TikTok und YouTube.
 
+7. **Sätze am Anfang**: jeder Satz höchstens einmal in 30 Tagen, Reels und Karussells zusammen gezählt (`common.py`).
+8. **Collab**: Steht ein Künstler in `collab.json`, wird er auf Instagram als Collab-Partner eingeladen (höchstens 3 je
+   Post, so will es Instagram). Geht das nicht, kommt der Post ohne Collab. Der Lauf wird danach absichtlich rot,
+   damit GitHub eine Mail schickt.
+9. **Neue Künstler**: Eine Woche nachdem das Profil online ist (und mindestens 1 Werk im Shop), kommt statt des normalen
+   Reels „Wir begrüßen …“ mit bis zu 3 Werken. Vorher taucht der Künstler in keinem Post auf. Wer in `state.json` unter
+   `welcome_hold` steht, wartet, bis der Name dort gelöscht wird.
+
 ## Bedienung
 | Ich will … | So geht's |
 |---|---|
@@ -42,6 +50,8 @@ Ausführliche Anleitung: Doc 139 im Website-Projekt.
 - **geschenk:** 3 Originale bis 400 € von 3 Künstlern (nur bis 22.12.).
 
 Alle Texte im Video und unter dem Post sprechen die Zuschauer mit **Sie** an.
+
+- **willkommen:** Begrüßung neuer Künstler mit 1–3 Werken und Preisen.
 
 ## Musik
 41 Stücke von [Mixkit](https://mixkit.co/free-stock-music/), *Mixkit Stock Music Free License*: erlaubt in
