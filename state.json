@@ -254,86 +254,107 @@
    "seconds": 14.27,
    "slot": "18:30",
    "ig": "17952649875072085"
+  },
+  {
+   "date": "2026-12-17",
+   "template": "neuewerke",
+   "ids": [
+    "crelala-18961",
+    "crelala-18958",
+    "crelala-18957"
+   ],
+   "artist": "Jutta Widrinsky",
+   "track": "elegant-207.m4a",
+   "mood": "elegant",
+   "hook": "Neue Werke von\n{artist}",
+   "seconds": 14.0,
+   "slot": "19:00",
+   "ig": "18119333935866157"
   }
  ],
  "learn": {
-  "posts": 15,
-  "updated": "2026-12-16",
+  "posts": 16,
+  "updated": "2026-12-17",
   "template": {
-   "detail": 1.037,
-   "kuenstler3": 0.961,
-   "groesse": 1.068,
-   "geschenk": 0.998
+   "groesse": 0.999,
+   "detail": 1.032,
+   "kuenstler3": 0.955,
+   "geschenk": 1.004
   },
   "track": {
+   "weihnachten-911.m4a": 0.917,
    "elegant-1112.m4a": 0.871,
-   "ruhig-759.m4a": 0.928,
-   "modern-288.m4a": 1.097,
-   "elegant-427.m4a": 0.985,
-   "elegant-502.m4a": 1.121,
-   "weihnachten-1015.m4a": 1.054,
-   "elegant-40.m4a": 0.954,
-   "elegant-639.m4a": 0.954,
-   "weihnachten-504.m4a": 0.998,
-   "elegant-826.m4a": 1.0,
-   "elegant-473.m4a": 1.041,
-   "modern-832.m4a": 1.11,
-   "ruhig-955.m4a": 0.926,
-   "elegant-745.m4a": 1.008,
-   "elegant-471.m4a": 1.032
+   "ruhig-759.m4a": 0.932,
+   "modern-288.m4a": 1.093,
+   "elegant-427.m4a": 0.983,
+   "elegant-502.m4a": 1.123,
+   "weihnachten-1015.m4a": 1.055,
+   "elegant-40.m4a": 0.951,
+   "elegant-639.m4a": 0.95,
+   "weihnachten-504.m4a": 1.004,
+   "elegant-826.m4a": 0.996,
+   "elegant-473.m4a": 1.037,
+   "modern-832.m4a": 1.107,
+   "ruhig-955.m4a": 0.923,
+   "elegant-745.m4a": 1.004,
+   "elegant-471.m4a": 1.027
   },
   "mood": {
-   "elegant": 0.976,
-   "ruhig": 0.883,
-   "modern": 1.166,
-   "weihnachten": 1.041
+   "weihnachten": 0.984,
+   "elegant": 0.969,
+   "ruhig": 0.884,
+   "modern": 1.16
   },
   "hook": {
-   "Schauen Sie mal\nganz genau hin …": 0.885,
-   "Kunst von\n{artist}": 0.979,
-   "Jeder Strich\nvon Hand": 1.185,
-   "Raten Sie mal,\nwie groß es ist": 1.054,
-   "Erst das Detail.\nDann das ganze Bild.": 0.996,
-   "3 Werke von\n{artist}": 0.954,
-   "Geschenkidee:\nein echtes Original": 0.998
+   "Klein oder groß?\nSchätzen Sie mal!": 0.917,
+   "Schauen Sie mal\nganz genau hin …": 0.883,
+   "Kunst von\n{artist}": 0.974,
+   "Jeder Strich\nvon Hand": 1.184,
+   "Raten Sie mal,\nwie groß es ist": 1.055,
+   "Erst das Detail.\nDann das ganze Bild.": 0.99,
+   "3 Werke von\n{artist}": 0.95,
+   "Geschenkidee:\nein echtes Original": 1.004
   },
   "slot": {
-   "20:00": 0.855,
-   "19:30": 1.032,
-   "19:00": 0.988,
-   "18:30": 1.13,
-   "18:00": 1.131
+   "18:00": 1.053,
+   "20:00": 0.852,
+   "19:30": 1.029,
+   "19:00": 0.983,
+   "18:30": 1.128
   },
   "slot_group": {
-   "mo-do 20:00": 0.876,
-   "sa-so 20:00": 0.928,
-   "sa-so 19:30": 1.076,
-   "fr 19:00": 0.985,
-   "mo-do 18:30": 1.121,
-   "mo-do 18:00": 1.131,
-   "mo-do 19:30": 0.97,
-   "sa-so 19:00": 1.0,
-   "fr 18:30": 1.041
+   "mo-do 18:00": 1.053,
+   "mo-do 20:00": 0.87,
+   "sa-so 20:00": 0.932,
+   "sa-so 19:30": 1.078,
+   "fr 19:00": 0.983,
+   "mo-do 18:30": 1.123,
+   "mo-do 19:30": 0.964,
+   "sa-so 19:00": 0.996,
+   "fr 18:30": 1.037
   }
  },
  "track_scores": {
+  "weihnachten-911.m4a": 0.917,
   "elegant-1112.m4a": 0.871,
-  "ruhig-759.m4a": 0.928,
-  "modern-288.m4a": 1.097,
-  "elegant-427.m4a": 0.985,
-  "elegant-502.m4a": 1.121,
-  "weihnachten-1015.m4a": 1.054,
-  "elegant-40.m4a": 0.954,
-  "elegant-639.m4a": 0.954,
-  "weihnachten-504.m4a": 0.998,
-  "elegant-826.m4a": 1.0,
-  "elegant-473.m4a": 1.041,
-  "modern-832.m4a": 1.11,
-  "ruhig-955.m4a": 0.926,
-  "elegant-745.m4a": 1.008,
-  "elegant-471.m4a": 1.032
+  "ruhig-759.m4a": 0.932,
+  "modern-288.m4a": 1.093,
+  "elegant-427.m4a": 0.983,
+  "elegant-502.m4a": 1.123,
+  "weihnachten-1015.m4a": 1.055,
+  "elegant-40.m4a": 0.951,
+  "elegant-639.m4a": 0.95,
+  "weihnachten-504.m4a": 1.004,
+  "elegant-826.m4a": 0.996,
+  "elegant-473.m4a": 1.037,
+  "modern-832.m4a": 1.107,
+  "ruhig-955.m4a": 0.923,
+  "elegant-745.m4a": 1.004,
+  "elegant-471.m4a": 1.027
  },
- "welcomed": {},
+ "welcomed": {
+  "Jutta Widrinsky": "2026-12-17"
+ },
  "welcome_hold": [
   "Werner Schüssler"
  ],
