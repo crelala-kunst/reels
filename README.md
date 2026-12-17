@@ -33,6 +33,7 @@ Ausführliche Anleitung: Doc 139 im Website-Projekt.
 9. **Neue Künstler**: Eine Woche nachdem das Profil online ist (und mindestens 1 Werk im Shop), kommt statt des normalen
    Reels „Wir begrüßen …“ mit bis zu 3 Werken. Vorher taucht der Künstler in keinem Post auf. Wer in `state.json` unter
    `welcome_hold` steht, wartet, bis der Name dort gelöscht wird.
+   Neue Künstler mit altem Profildatum von Hand unter `welcome_extra` eintragen (Name + Datum).
 
 ## Bedienung
 | Ich will … | So geht's |

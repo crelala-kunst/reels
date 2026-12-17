@@ -69,6 +69,8 @@ def not_yet_welcomed(state):
     except Exception as e:                                 # shop API down: no welcome today, the daily post still works
         print(f'::warning::Künstlerliste nicht abrufbar ({type(e).__name__}), heute keine Begrüßung')
         new = {}
+    # added by hand: new artists whose profile still carries the date of the website move
+    new.update({a: d for a, d in state.get('welcome_extra', {}).items() if a not in welcomed})
     return set(new) | hold, {a: d for a, d in new.items() if a not in hold}
 
 

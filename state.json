@@ -336,5 +336,8 @@
  "welcomed": {},
  "welcome_hold": [
   "Werner Schüssler"
- ]
+ ],
+ "welcome_extra": {
+  "Michaela Achatz": "2026-12-01"
+ }
 }
