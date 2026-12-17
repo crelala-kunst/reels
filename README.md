@@ -34,6 +34,7 @@ Ausführliche Anleitung: Doc 139 im Website-Projekt.
    Reels „Wir begrüßen …“ mit bis zu 3 Werken. Vorher taucht der Künstler in keinem Post auf. Wer in `state.json` unter
    `welcome_hold` steht, wartet, bis der Name dort gelöscht wird.
    Neue Künstler mit altem Profildatum von Hand unter `welcome_extra` eintragen (Name + Datum).
+   Wer unter `only_new_works` steht, bekommt „Neue Werke von …“ statt einer Begrüßung.
 
 ## Bedienung
 | Ich will … | So geht's |

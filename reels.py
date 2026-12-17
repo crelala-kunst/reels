@@ -317,6 +317,7 @@ HOOKS = {
     'geschenk': ['Geschenkidee:\nein echtes Original', 'Original-Kunst\nunter {limit} €', 'Noch kein\nGeschenk?',
                  'Kunst verschenken\nbis {limit} €', 'Ein Geschenk,\ndas bleibt', 'Einmaliges\nverschenken'],
     'willkommen': ['Wir begrüßen\n{artist}', 'Herzlich willkommen,\n{artist}', 'Neu bei uns:\n{artist}'],
+    'neuewerke': ['Neue Werke von\n{artist}', 'Frisch eingetroffen:\n{artist}', 'Neu im Shop:\n{artist}'],
 }
 PAINTING_ONLY = re.compile(r'Strich|Pinsel|von Hand|ganze Bild|Sofa')      # not for prints, photos, sculptures
 
@@ -328,7 +329,7 @@ def hook_pool(tpl, w):
     return HOOKS[tpl]
 
 
-ONE_ARTIST = ('kuenstler3', 'willkommen')
+ONE_ARTIST = ('kuenstler3', 'willkommen', 'neuewerke')
 IG_HANDLE = '@crelala_kunst'
 FOLLOW_IG = f'➕ Folgen Sie {IG_HANDLE} – jeden Tag neue Kunst'
 FOLLOW_FB = '➕ Folgen Sie Crelala Kunst – jeden Tag neue Kunst'
@@ -573,7 +574,7 @@ def sentences(text, limit=230, skip=''):
 
 def captions(tpl, ws, day):
     """Title first (no questions), then description/details, then shop link + follow."""
-    if len(ws) == 1 and tpl != 'willkommen':
+    if len(ws) == 1 and tpl not in ('willkommen', 'neuewerke'):
         w = ws[0]
         kind = '' if is_print(w) else ' · Original, Unikat'
         lines = [f"„{w['name']}“ von {w['artist']} · {search_words(w)}", '', sentences(w['desc'], skip=w['material']), '',
@@ -581,6 +582,7 @@ def captions(tpl, ws, day):
     else:
         word = 'Werke' if any(is_print(w) for w in ws) else 'Originale'
         lines = [f"Wir begrüßen {ws[0]['artist']} bei CRELALA KUNST · Neue Kunst online kaufen" if tpl == 'willkommen'
+                 else f"Neue Werke von {ws[0]['artist']} · Kunst online kaufen bei CRELALA" if tpl == 'neuewerke'
                  else f"3 {word} von {ws[0]['artist']} · Kunst online kaufen bei CRELALA" if tpl == 'kuenstler3'
                  else f"Geschenkidee: 3 {word} bis 400 € · Kunst {'zu Weihnachten ' if day.month == 12 else ''}verschenken", '']
         for i, w in enumerate(ws):
@@ -653,7 +655,8 @@ def run(date, tpl=None):
             continue                                       # no work in the shop yet
         ws = choose_welcome(works, a, rnd)
         if ws:
-            tpl, hooks = 'willkommen', C.fresh(HOOKS['willkommen'], day, strict=False)[:1]
+            tpl = 'neuewerke' if a in state.get('only_new_works', []) else 'willkommen'   # not new to the gallery: no welcome
+            hooks = C.fresh(HOOKS[tpl], day, strict=False)[:1]
             state.setdefault('welcomed', {})[a] = date     # saved only if the post went out
             break
         C.note(f'Begrüßung für {a} nicht möglich: kein Werk mit brauchbarem Bild. Normales Reel stattdessen.')
