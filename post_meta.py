@@ -35,13 +35,30 @@ def warn(msg):
     print(f'::warning::{msg}')
 
 
-def ig_container(token, ig, video, params):
-    """Create a resumable IG container, upload the bytes, wait until processed -> container id."""
-    c = call('POST', f'{API}/{ig}/media', dict(upload_type='resumable', access_token=token, **params))
-    cid = c['id']
+UPLOAD_PAUSES = (30, 60, 120)                             # Meta's upload server fails now and then, the same file works later
+
+
+def ig_upload(token, ig, video, params):
+    """Create a resumable IG container and upload the bytes -> container id. A failed upload is repeated with a fresh
+    container; an error while creating the container (wrong collab, wrong place) is raised at once."""
     data = open(video, 'rb').read()
-    call('POST', c.get('uri') or f'{RUP}/ig-api-upload/v23.0/{cid}', data=data,
-         headers={'Authorization': f'OAuth {token}', 'offset': '0', 'file_size': str(len(data))})
+    for pause in (*UPLOAD_PAUSES, None):
+        c = call('POST', f'{API}/{ig}/media', dict(upload_type='resumable', access_token=token, **params))
+        cid = c['id']
+        try:
+            call('POST', c.get('uri') or f'{RUP}/ig-api-upload/v23.0/{cid}', data=data,
+                 headers={'Authorization': f'OAuth {token}', 'offset': '0', 'file_size': str(len(data))})
+            return cid
+        except (MetaError, OSError) as e:                 # OSError: connection lost or timeout
+            if pause is None:
+                raise
+            print(f'Upload zu Instagram fehlgeschlagen, neuer Versuch in {pause} s. {str(e)[:300]}', flush=True)
+            time.sleep(pause)
+
+
+def ig_container(token, ig, video, params):
+    """Upload the video and wait until Instagram has processed it -> container id."""
+    cid = ig_upload(token, ig, video, params)
     for _ in range(60):                                   # up to 10 min processing
         st = call('GET', f'{API}/{cid}', dict(fields='status_code,status', access_token=token))
         if st.get('status_code') == 'FINISHED':
