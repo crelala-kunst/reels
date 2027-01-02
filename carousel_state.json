@@ -238,6 +238,22 @@
    "track": "modern-696.m4a",
    "ig": "18103427702110852",
    "fb": "231160800582458_1618510330297049"
+  },
+  {
+   "date": "2027-01-02",
+   "theme": "kuenstler",
+   "ids": [
+    "crelala-1865",
+    "crelala-1795",
+    "crelala-1323",
+    "crelala-1377",
+    "crelala-1916"
+   ],
+   "artist": "Dr. Olga Fritsche",
+   "head": "Ausgewählte Werke:\n{artist}",
+   "track": "ruhig-586.m4a",
+   "ig": "18466615450125686",
+   "fb": "231160800582458_1620875576727191"
   }
  ]
 }
